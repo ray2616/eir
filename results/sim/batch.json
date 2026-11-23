@@ -1,0 +1,39 @@
+{
+ "mean_fpr": 0.039995838680783505,
+ "q_star": {
+  "eir_w1": 0.4378528026710902,
+  "eir_w0.5": 0.28028908122087837
+ },
+ "valkyrie@60s": {
+  "killed_frac": 0.935,
+  "survivor_slowdown_pct": 0.005128205128190899
+ },
+ "valkyrie@600s": {
+  "killed_frac": 0.991,
+  "survivor_slowdown_pct": 0.0
+ },
+ "eir_w1@60s": {
+  "killed_frac": 0.010333333333333333,
+  "survivor_slowdown_pct": 2.1958571909733937,
+  "killed_with_fpr_above_qstar": 0.0,
+  "jobs_with_fpr_above_qstar": 0.0
+ },
+ "eir_w1@600s": {
+  "killed_frac": 0.04533333333333334,
+  "survivor_slowdown_pct": 1.8154562383612571,
+  "killed_with_fpr_above_qstar": 0.0,
+  "jobs_with_fpr_above_qstar": 0.0
+ },
+ "eir_w0.5@60s": {
+  "killed_frac": 0.021333333333333333,
+  "survivor_slowdown_pct": 3.2165077202543024,
+  "killed_with_fpr_above_qstar": 0.03125,
+  "jobs_with_fpr_above_qstar": 0.0006666666666666666
+ },
+ "eir_w0.5@600s": {
+  "killed_frac": 0.058666666666666666,
+  "survivor_slowdown_pct": 2.601416430594905,
+  "killed_with_fpr_above_qstar": 0.011363636363636364,
+  "jobs_with_fpr_above_qstar": 0.0006666666666666666
+ }
+}

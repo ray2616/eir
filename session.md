@@ -6,7 +6,17 @@ Update this file at the end of every working step. The newest entry goes at the 
 
 ## Current state (as of 2026-11-23)
 
-- **Phase:** **Phase 1 complete.** Phase 2 (Monte-Carlo simulator) is next.
+- **Phase:** **Phase 2 complete.** Phase 3 (real-kernel prototype) is next.
+- **Created in Phase 2:**
+  - `eir/sim/montecarlo.py`: vectorised `VecEir` / `VecValkyrie`, plus scenarios: benign kill times, attack until kill, PID hop (per-PID or lineage), duty cycle, benign batch.
+  - `eir/sim/experiments.py`: experiments fig4, batch, fig5, duty, fig6 and arl. It writes `results/sim/*.json` and `figs/*.png`.
+  - `tests/test_sim.py`: the vectorised sim matches the scalar units exactly. **29/29 tests pass.**
+- **Phase 2 results** (full run, about 70 s total; details in `mvp_plan.md` §6):
+  - **Matches the draft:** Fig. 4, the batch kill rates and slowdowns, Fig. 5, Fig. 6, and Theorem 1.
+  - **Two new draft issues found** (`mvp_plan.md` §7, items 8 and 9):
+    - The batch kills are **not** "FPR > q\*" jobs.
+    - The duty-cycle numbers hold only for a **1-minute** horizon.
+- **Run the sim:** `wsl -d EirLab -u root -- bash -c "cd /mnt/c/Users/rugve/PBL && python3 -m eir.sim.experiments"` (add `--quick` for a smoke run, or `--only fig4,duty` for a subset).
 - **Created in Phase 1:**
   - `eir/core/params.py`: `EirParams` and `ValkyrieParams`, with the named sets `SIM_EIR`, `SIM_VALKYRIE` (100 ms) and `REAL_EIR`, `REAL_VALKYRIE` (250 ms, ω = 0.25 CPU-s).
   - `eir/core/eir.py`:
@@ -56,19 +66,19 @@ Update this file at the end of every working step. The newest entry goes at the 
 
 ## Previous step
 
-- **Phase 1:** wrote the core params, EIR and Valkyrie state machines, and 22 acceptance tests (all pass), then committed.
+- **Phase 2:** built the vectorised simulator and the six experiments. Consistency tests pass. Ran the full experiments, filled in the measured column, and logged two new draft issues. Committed.
 
 ## Next step
 
-- **Phase 2 (2:30–5:00): Monte-Carlo simulator** (`eir/sim/montecarlo.py`, `eir/sim/experiments.py`). Use vectorised numpy Bernoulli labels at 100 ms epochs for Valkyrie and EIR, in per-PID and lineage modes. It produces:
-  - Fig. 4 (P(benign killed) vs runtime, f = 1% and 5%)
-  - Fig. 5 (PID hop vs L, simulation lines)
-  - Fig. 6 (trade-off: N\* vs ARL0)
-  - the duty-cycle r\* sweep
-  - the Beta(0.8, 19.2) batch (60 s and 600 s jobs)
-  - the empirical ARL0 check
+- **Phase 3 (5:00–8:30): real-kernel prototype** in `eir/kernel/` and `eir/workloads/`:
+  - **cgroups.py:** v1 cpu quota, plus freezer-based lineage kill (as in `scripts/probe_cgroups.py`)
+  - **actuators.py:** quota, nice/CFS weight, SIGSTOP/SIGCONT
+  - **sampler.py:** CPU time Δu from `/proc/<pid>/stat` or cpuacct; voluntary blocks Δv from `voluntary_ctxt_switches`
+  - **detector.py:** raw, budget-normalised and CPU-window evidence modes
+  - **controller.py:** 250 ms loop, per-PID or lineage units, Valkyrie or EIR policy
+  - **workloads:** miner (SHA-256), dutycycle, pidhop, benign_bursty, benign_periodic
 
-  It must also include a consistency test showing the vectorised sim matches `EirUnit` and `ValkyrieUnit`.
+  **Done when:** a miner under EIR + lineage + quota + CPU-window is killed after ~2.5 CPU-s, and a bursty benign job survives.
 - Start when the user says to continue.
 
 ## Git status
@@ -76,9 +86,10 @@ Update this file at the end of every working step. The newest entry goes at the 
 - `C:\Users\rugve\PBL` is a git repo on branch `master`, created and committed on the Windows side with Git for Windows.
 - Commits:
   - `91aa6a0` "Phase 0: repo skeleton, plan, session log, cgroup probe"
-  - "Phase 1: core EIR/Valkyrie policies and math acceptance tests"
+  - `4405823` "Phase 1: core EIR/Valkyrie policies and math acceptance tests"
+  - "Phase 2: Monte-Carlo simulator, experiments, figures"
 
-  The working tree was clean after the Phase 1 commit.
+  The working tree was clean after the Phase 2 commit.
 - git is not installed in EirLab, so all git commands run from Windows.
 
 ## Key guidelines set by the user
@@ -113,3 +124,4 @@ The draft claims: benign terminations in 1 h cut from 100% to ≤1% at 5% per-ep
 - The user said "Start Phase 0". The `Ubuntu` distro failed with E_UNEXPECTED, so `EirLab` was used. Probed the environment and cgroups (v1 cpu controller, no `cpu.max` or `cgroup.kill`). Discovered the existing prototype at `/root/eir` with 116 runs and results, and paused to ask whether to reuse or rebuild.
 - The user chose **rebuild from scratch**. Completed Phase 0: git repo, skeleton, `scripts/probe_cgroups.py` (5/5 pass), `mvp_plan.md` §3 updated, first commit.
 - The user said "Start Phase 1". Completed Phase 1: `params.py`, `eir.py`, `valkyrie.py` and `tests/test_math.py` (22/22 pass on the first run, after adding `tests/__init__.py` for discovery). Committed.
+- The user said "Start Phase 2". Completed Phase 2: vectorised simulator, consistency tests (29/29), and six experiments with four figures. The quick run showed a duty-cycle mismatch, so I refined the r grid and ran a horizon check. The paper's 14% / 9.5% match a 1-minute horizon. Batch kills were found not to be FPR > q\* jobs. The full run results are in `mvp_plan.md` §6, and the draft issues in §7 (items 8 and 9). Committed.

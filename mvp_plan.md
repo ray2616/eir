@@ -102,15 +102,17 @@ eir/
 
 | Item | Paper claims | Measured |
 |---|---|---|
-| W1 sim: Valkyrie P(benign killed) | ≥ 99.7% within 1 min at f=1%; median 9.0 s (f=1%), 3.4 s (f=5%) | |
-| W1 sim: EIR P(benign killed) in 1 h | 0% at f ≤ 2%; 1.0% (w=1) / 0.5% (w=0.5) at f=5%; bound ≤ 3.6% | |
-| Beta(0.8,19.2) batch | Valkyrie kills 93–99%; EIR 1–6%; survivors slowed 1.8–3.2% | |
-| PID hop, sim | per-PID Valkyrie 96% (L=2), 74% (L=5); EIR per-PID 85% (L=2); lineage ≈ 0.1% | |
+| W1 sim: Valkyrie P(benign killed) | ≥ 99.7% within 1 min at f=1%; median 9.0 s (f=1%), 3.4 s (f=5%) | ✅ 99.65% (analytic 99.71%); median 9.1 s / 3.5 s (2,000 trials) |
+| W1 sim: EIR P(benign killed) in 1 h | 0% at f ≤ 2%; 1.0% (w=1) / 0.5% (w=0.5) at f=5%; bound ≤ 3.6% | ✅ 0% at f ≤ 2%; 1.3% / 0.55% at f=5%; bound 3.6% |
+| Beta(0.8,19.2) batch | Valkyrie kills 93–99%; EIR 1–6%; survivors slowed 1.8–3.2% | ✅ Valkyrie 93.5% / 99.1%; EIR 1.0–5.9%; survivors 1.8–3.2%. ⚠ The claim that the killed jobs are those with FPR > q\* does **not** hold (see §7, item 8). |
+| PID hop, sim | per-PID Valkyrie 96% (L=2), 74% (L=5); EIR per-PID 85% (L=2); lineage ≈ 0.1% | ✅ 95.5% / 74.9%; 85.6%; lineage 0.06–0.08% |
+| Fig. 6 trade-off (sim) | Valkyrie kills benign w.p. 1 for every N\*; EIR kills none for ARL0 ≥ 1e5; EIR progress 2.4–4.2 | ✅ Valkyrie P=1 for all N\* (progress 4.2–9.1); EIR 0 kills for ARL0 ≥ 1e5, progress 2.5–4.4 |
+| Theorem 1 (empirical ARL0) | ARL0 ≥ e^{θ\*h} | ✅ All 6 settings respect the bound (empirical run length 3.6–6.7× the bound) |
 | PID hop, real | per-PID 97% / 49% / 23% (L = 0.5 / 2 / 8 s); lineage 6% | |
 | Fig. 3 | no contention: nice → 1.00 core at a 0.1 request; quota ±0.01. Contention: nice 0.21 vs 0.25; quota 0.26 | |
 | Table II | EIR+raw 26.57 CPU-s, never killed; EIR+CPU-window 2.50 CPU-s, killed at 13.75 s; budget-norm 1.21 CPU-s | |
 | Table I | CPU-window EIR: 0/3 bursty killed, 91% CPU; Valkyrie 3/3 killed | |
-| Duty cycle (sim) | best evasion 14% (w=1) / 9.5% (w=0.5) of work | |
+| Duty cycle (sim) | best evasion 14% (w=1) / 9.5% (w=0.5) of work | ⚠ Matches only for a **1-minute** horizon (13.6% / 9.3%). Over 10 min it is 7.9% / 5.9%, and over 1 h 4.0% / 3.7% (see §7, item 9). |
 | Overhead | ~1 ms per 250 ms epoch (0.4% of a core); per-PID 4.1% at 64 PIDs | |
 
 ## 7. Inconsistencies in the draft to resolve while building
@@ -124,6 +126,8 @@ These were found while reading the draft. The numbers the MVP produces will sett
 5. RQ3 "Diverse": the phrase "1–6% of programs … resulted in an EIR" is garbled. It means "were terminated by EIR". Also "4% of programs were deemed **benign** in each epoch" should read **malicious** (FPR).
 6. Setup: "Benign cases identified by detectors are true positives" is unclear. It should probably say these count as **false positives**.
 7. The abstract says "ARL0 ≥ eθ∗h", which should be the superscript form e^{θ\*h}. The abstract also says "We do not terminate throttled jobs", which should be "benign throttled jobs".
+8. **(Found in Phase 2 simulation.)** RQ3 "Diverse" says the 1–6% of jobs EIR kills are "those that had an FPR above q\*". Under Beta(0.8, 19.2), only 0.07% of jobs have FPR > q\* (q\* = 0.28 for w=0.5, 0.44 for w=1). Only 0–3% of the killed jobs exceed q\*. The kills are finite-horizon CUSUM excursions by jobs with a **high but sub-q\*** FPR. Suggested rewording: "jobs with an elevated FPR (well above p0, though below q\*)".
+9. **(Found in Phase 2 simulation.)** The duty-cycle numbers (14% / 9.5%) reproduce only with a **1-minute horizon**, not the 10 minutes used for Fig. 5. State the horizon explicitly, or report the 10-minute values (7.9% / 5.9%).
 
 ## 8. Scope cuts (stated in the paper's limitations)
 

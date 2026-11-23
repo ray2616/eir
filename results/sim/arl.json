@@ -1,0 +1,50 @@
+[
+ {
+  "w": 1.0,
+  "ARL0": 100.0,
+  "bound": 100.00000000000004,
+  "empirical_mean_run_length_lower_bound": 426.906,
+  "censored_frac": 0.014,
+  "respects_bound": true
+ },
+ {
+  "w": 1.0,
+  "ARL0": 1000.0,
+  "bound": 999.9999999999998,
+  "empirical_mean_run_length_lower_bound": 6669.603,
+  "censored_frac": 0.056,
+  "respects_bound": true
+ },
+ {
+  "w": 1.0,
+  "ARL0": 10000.0,
+  "bound": 10000.00000000001,
+  "empirical_mean_run_length_lower_bound": 45559.592,
+  "censored_frac": 0.01,
+  "respects_bound": true
+ },
+ {
+  "w": 0.5,
+  "ARL0": 100.0,
+  "bound": 100.00000000000004,
+  "empirical_mean_run_length_lower_bound": 376.82,
+  "censored_frac": 0.008,
+  "respects_bound": true
+ },
+ {
+  "w": 0.5,
+  "ARL0": 1000.0,
+  "bound": 999.9999999999998,
+  "empirical_mean_run_length_lower_bound": 5151.298,
+  "censored_frac": 0.026,
+  "respects_bound": true
+ },
+ {
+  "w": 0.5,
+  "ARL0": 10000.0,
+  "bound": 10000.00000000001,
+  "empirical_mean_run_length_lower_bound": 36337.462,
+  "censored_frac": 0.004,
+  "respects_bound": true
+ }
+]

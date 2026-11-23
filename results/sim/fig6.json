@@ -1,0 +1,86 @@
+{
+ "valkyrie": [
+  {
+   "N*": 5,
+   "attack_progress": 4.186584431705182,
+   "p_benign_kill_10min": 1.0
+  },
+  {
+   "N*": 10,
+   "attack_progress": 4.6630318070736045,
+   "p_benign_kill_10min": 1.0
+  },
+  {
+   "N*": 20,
+   "attack_progress": 4.75793523288228,
+   "p_benign_kill_10min": 1.0
+  },
+  {
+   "N*": 50,
+   "attack_progress": 5.0365619138281295,
+   "p_benign_kill_10min": 1.0
+  },
+  {
+   "N*": 100,
+   "attack_progress": 5.579712247206906,
+   "p_benign_kill_10min": 1.0
+  },
+  {
+   "N*": 200,
+   "attack_progress": 6.58768952414938,
+   "p_benign_kill_10min": 1.0
+  },
+  {
+   "N*": 400,
+   "attack_progress": 9.055844327598464,
+   "p_benign_kill_10min": 1.0
+  }
+ ],
+ "eir": [
+  {
+   "ARL0": 100.0,
+   "attack_progress": 1.4196067821857705,
+   "p_benign_kill_10min": 0.9235
+  },
+  {
+   "ARL0": 1000.0,
+   "attack_progress": 1.7742287159325822,
+   "p_benign_kill_10min": 0.07
+  },
+  {
+   "ARL0": 10000.0,
+   "attack_progress": 2.1394871612308646,
+   "p_benign_kill_10min": 0.005
+  },
+  {
+   "ARL0": 100000.0,
+   "attack_progress": 2.522522172121748,
+   "p_benign_kill_10min": 0.0
+  },
+  {
+   "ARL0": 1000000.0,
+   "attack_progress": 2.880895275809629,
+   "p_benign_kill_10min": 0.0
+  },
+  {
+   "ARL0": 10000000.0,
+   "attack_progress": 3.2930385931261155,
+   "p_benign_kill_10min": 0.0
+  },
+  {
+   "ARL0": 100000000.0,
+   "attack_progress": 3.649529873457208,
+   "p_benign_kill_10min": 0.0
+  },
+  {
+   "ARL0": 1000000000.0,
+   "attack_progress": 4.0449846236351625,
+   "p_benign_kill_10min": 0.0
+  },
+  {
+   "ARL0": 10000000000.0,
+   "attack_progress": 4.412228505399442,
+   "p_benign_kill_10min": 0.0
+  }
+ ]
+}
