@@ -1,0 +1,182 @@
+[
+ {
+  "actuator": "quota",
+  "contend": false,
+  "requested": 0.1,
+  "obtained": 0.09748571428571429
+ },
+ {
+  "actuator": "quota",
+  "contend": false,
+  "requested": 0.25,
+  "obtained": 0.2463047619047619
+ },
+ {
+  "actuator": "quota",
+  "contend": false,
+  "requested": 0.5,
+  "obtained": 0.49737142857142863
+ },
+ {
+  "actuator": "quota",
+  "contend": false,
+  "requested": 0.75,
+  "obtained": 0.7292181818181818
+ },
+ {
+  "actuator": "quota",
+  "contend": false,
+  "requested": 1.0,
+  "obtained": 0.9863238095238094
+ },
+ {
+  "actuator": "weight",
+  "contend": false,
+  "requested": 0.1,
+  "obtained": 0.9854285714285715
+ },
+ {
+  "actuator": "weight",
+  "contend": false,
+  "requested": 0.25,
+  "obtained": 0.985657142857143
+ },
+ {
+  "actuator": "weight",
+  "contend": false,
+  "requested": 0.5,
+  "obtained": 0.9824190476190476
+ },
+ {
+  "actuator": "weight",
+  "contend": false,
+  "requested": 0.75,
+  "obtained": 0.9868
+ },
+ {
+  "actuator": "weight",
+  "contend": false,
+  "requested": 1.0,
+  "obtained": 0.9866285714285714
+ },
+ {
+  "actuator": "signal",
+  "contend": false,
+  "requested": 0.1,
+  "obtained": 0.1030857142857143
+ },
+ {
+  "actuator": "signal",
+  "contend": false,
+  "requested": 0.25,
+  "obtained": 0.25076190476190474
+ },
+ {
+  "actuator": "signal",
+  "contend": false,
+  "requested": 0.5,
+  "obtained": 0.4942095238095239
+ },
+ {
+  "actuator": "signal",
+  "contend": false,
+  "requested": 0.75,
+  "obtained": 0.7340380952380953
+ },
+ {
+  "actuator": "signal",
+  "contend": false,
+  "requested": 1.0,
+  "obtained": 0.9869333333333333
+ },
+ {
+  "actuator": "quota",
+  "contend": true,
+  "requested": 0.1,
+  "obtained": 0.09824761904761903
+ },
+ {
+  "actuator": "quota",
+  "contend": true,
+  "requested": 0.25,
+  "obtained": 0.24900952380952385
+ },
+ {
+  "actuator": "quota",
+  "contend": true,
+  "requested": 0.5,
+  "obtained": 0.4930095238095238
+ },
+ {
+  "actuator": "quota",
+  "contend": true,
+  "requested": 0.75,
+  "obtained": 0.5008952380952381
+ },
+ {
+  "actuator": "quota",
+  "contend": true,
+  "requested": 1.0,
+  "obtained": 0.49706666666666666
+ },
+ {
+  "actuator": "weight",
+  "contend": true,
+  "requested": 0.1,
+  "obtained": 0.08703636363636363
+ },
+ {
+  "actuator": "weight",
+  "contend": true,
+  "requested": 0.25,
+  "obtained": 0.1987428571428571
+ },
+ {
+  "actuator": "weight",
+  "contend": true,
+  "requested": 0.5,
+  "obtained": 0.33085714285714285
+ },
+ {
+  "actuator": "weight",
+  "contend": true,
+  "requested": 0.75,
+  "obtained": 0.4246095238095238
+ },
+ {
+  "actuator": "weight",
+  "contend": true,
+  "requested": 1.0,
+  "obtained": 0.5020571428571429
+ },
+ {
+  "actuator": "signal",
+  "contend": true,
+  "requested": 0.1,
+  "obtained": 0.1039809523809524
+ },
+ {
+  "actuator": "signal",
+  "contend": true,
+  "requested": 0.25,
+  "obtained": 0.16921904761904763
+ },
+ {
+  "actuator": "signal",
+  "contend": true,
+  "requested": 0.5,
+  "obtained": 0.3033142857142857
+ },
+ {
+  "actuator": "signal",
+  "contend": true,
+  "requested": 0.75,
+  "obtained": 0.37581818181818183
+ },
+ {
+  "actuator": "signal",
+  "contend": true,
+  "requested": 1.0,
+  "obtained": 0.48685454545454543
+ }
+]

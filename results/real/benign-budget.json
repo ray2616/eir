@@ -1,0 +1,134 @@
+[
+ {
+  "evidence": "budget",
+  "job": "bursty-22",
+  "policy": "none",
+  "flag_rate": 0.6463,
+  "flag_rate_no_response": 0.6463,
+  "cpu_s": 36.2024,
+  "cpu_rel": 1.0,
+  "killed": false,
+  "killed_at_s": null
+ },
+ {
+  "evidence": "budget",
+  "job": "bursty-22",
+  "policy": "valkyrie",
+  "flag_rate": 0.8095,
+  "flag_rate_no_response": 0.6463,
+  "cpu_s": 1.2476,
+  "cpu_rel": 0.03446180363732792,
+  "killed": true,
+  "killed_at_s": 5.25
+ },
+ {
+  "evidence": "budget",
+  "job": "bursty-22",
+  "policy": "eir",
+  "flag_rate": 0.9,
+  "flag_rate_no_response": 0.6463,
+  "cpu_s": 1.1054,
+  "cpu_rel": 0.03053388725609352,
+  "killed": true,
+  "killed_at_s": 2.5
+ },
+ {
+  "evidence": "budget",
+  "job": "bursty-23",
+  "policy": "none",
+  "flag_rate": 0.7134,
+  "flag_rate_no_response": 0.7134,
+  "cpu_s": 37.0275,
+  "cpu_rel": 1.0,
+  "killed": false,
+  "killed_at_s": null
+ },
+ {
+  "evidence": "budget",
+  "job": "bursty-23",
+  "policy": "valkyrie",
+  "flag_rate": 0.7619,
+  "flag_rate_no_response": 0.7134,
+  "cpu_s": 1.6046,
+  "cpu_rel": 0.04333535885490514,
+  "killed": true,
+  "killed_at_s": 5.25
+ },
+ {
+  "evidence": "budget",
+  "job": "bursty-23",
+  "policy": "eir",
+  "flag_rate": 0.9,
+  "flag_rate_no_response": 0.7134,
+  "cpu_s": 1.0147,
+  "cpu_rel": 0.027403956518803587,
+  "killed": true,
+  "killed_at_s": 2.5
+ },
+ {
+  "evidence": "budget",
+  "job": "bursty-24",
+  "policy": "none",
+  "flag_rate": 0.7744,
+  "flag_rate_no_response": 0.7744,
+  "cpu_s": 37.5351,
+  "cpu_rel": 1.0,
+  "killed": false,
+  "killed_at_s": null
+ },
+ {
+  "evidence": "budget",
+  "job": "bursty-24",
+  "policy": "valkyrie",
+  "flag_rate": 0.7143,
+  "flag_rate_no_response": 0.7744,
+  "cpu_s": 1.1633,
+  "cpu_rel": 0.030992324517584872,
+  "killed": true,
+  "killed_at_s": 5.25
+ },
+ {
+  "evidence": "budget",
+  "job": "bursty-24",
+  "policy": "eir",
+  "flag_rate": 0.9,
+  "flag_rate_no_response": 0.7744,
+  "cpu_s": 1.1705,
+  "cpu_rel": 0.03118414497363801,
+  "killed": true,
+  "killed_at_s": 2.5
+ },
+ {
+  "evidence": "budget",
+  "job": "periodic-0",
+  "policy": "none",
+  "flag_rate": 0.0,
+  "flag_rate_no_response": 0.0,
+  "cpu_s": 21.2711,
+  "cpu_rel": 1.0,
+  "killed": false,
+  "killed_at_s": null
+ },
+ {
+  "evidence": "budget",
+  "job": "periodic-0",
+  "policy": "valkyrie",
+  "flag_rate": 0.0,
+  "flag_rate_no_response": 0.0,
+  "cpu_s": 21.1984,
+  "cpu_rel": 0.9965822171866993,
+  "killed": false,
+  "killed_at_s": null
+ },
+ {
+  "evidence": "budget",
+  "job": "periodic-0",
+  "policy": "eir",
+  "flag_rate": 0.0,
+  "flag_rate_no_response": 0.0,
+  "cpu_s": 21.4035,
+  "cpu_rel": 1.0062244077645257,
+  "killed": false,
+  "killed_at_s": null
+ }
+]

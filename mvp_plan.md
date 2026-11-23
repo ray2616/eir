@@ -108,12 +108,15 @@ eir/
 | PID hop, sim | per-PID Valkyrie 96% (L=2), 74% (L=5); EIR per-PID 85% (L=2); lineage ≈ 0.1% | ✅ 95.5% / 74.9%; 85.6%; lineage 0.06–0.08% |
 | Fig. 6 trade-off (sim) | Valkyrie kills benign w.p. 1 for every N\*; EIR kills none for ARL0 ≥ 1e5; EIR progress 2.4–4.2 | ✅ Valkyrie P=1 for all N\* (progress 4.2–9.1); EIR 0 kills for ARL0 ≥ 1e5, progress 2.5–4.4 |
 | Theorem 1 (empirical ARL0) | ARL0 ≥ e^{θ\*h} | ✅ All 6 settings respect the bound (empirical run length 3.6–6.7× the bound) |
-| PID hop, real | per-PID 97% / 49% / 23% (L = 0.5 / 2 / 8 s); lineage 6% | Phase 3 smoke runs (15 s): Valkyrie per-PID at L = 0.5 s gets 97% ✅; EIR lineage is killed after 2.52 CPU-s. Full L sweep is in Phase 4. |
-| Fig. 3 | no contention: nice → 1.00 core at a 0.1 request; quota ±0.01. Contention: nice 0.21 vs 0.25; quota 0.26 | |
-| Table II | EIR+raw 26.57 CPU-s, never killed; EIR+CPU-window 2.50 CPU-s, killed at 13.75 s; budget-norm 1.21 CPU-s | Phase 3 smoke runs (15–20 s, not the full table yet): EIR+raw never killed, 89% CPU ✅; EIR+CPU-window killed at **2.51 CPU-s** ✅ (9.5 s wall) |
-| Table I | CPU-window EIR: 0/3 bursty killed, 91% CPU; Valkyrie 3/3 killed | |
+| PID hop, real | per-PID 97% / 49% / 23% (L = 0.5 / 2 / 8 s); lineage 6% | 30 s × 2 reps. **EIR policy per-PID** 96.5% / 62% / 26% ≈ paper. Valkyrie per-PID 98% / 91% / 59%. EIR lineage **11% / 7.5% / 7.5%** ✅ (killed every run). See §7, item 12. |
+| Fig. 3 | no contention: nice → 1.00 core at a 0.1 request; quota ±0.01. Contention: nice 0.21 vs 0.25; quota 0.26 | ✅ Idle: weight → 0.99 at any request (W3); quota 0.097 / 0.246 / 0.497 / 0.729. Contention: weight 0.199 at 0.25 (= s/(1+s)); quota 0.249; signal inaccurate (0.17 at 0.25) |
+| Table II | EIR+raw 26.57 CPU-s, never killed; EIR+CPU-window 2.50 CPU-s, killed at 13.75 s; budget-norm 1.21 CPU-s | ✅ EIR+raw **26.28**, never killed; Valkyrie+raw 4.45 at 5.25 s (paper 4.34 at 5.25 s); EIR+budget **1.17** at 2.50 s; Valkyrie+budget 1.55 at 5.50 s; EIR+CPU-window **2.52** at 14.00 s; Valkyrie+CPU-window 2.62, never killed (paper 2.61, never) |
+| Table I | CPU-window EIR: 0/3 bursty killed, 91% CPU; Valkyrie 3/3 killed | Budget-norm: Valkyrie 3/3 and EIR 3/3 bursty killed ✅; flag rate rises under the response, 65–77% → 81–90% ✅ (W4 false positives). CPU-window: **EIR 0/3 killed** ✅; flag rate unchanged by throttling (28 / 35 / 39% → 27 / 30 / 43%, Prop. 2 ✅). Valkyrie kills 2/3 (paper 3/3). ⚠ EIR keeps **51–77%** of CPU, not 91% (see §7, item 13). Periodic job: never flagged, 0/1 killed ✅ |
+| Calibration (no response) | wall: p1=0.99, p0=0.27 (0.08 periodic); CPU-window: p1=0.99, p0=0.22 (0.17 periodic) | Wall: p1 0.975, p0 bursty 0.673, periodic 0.000. CPU-window: p1 **0.988**, p0 bursty **0.267**, periodic 0.000. Main runs keep the paper's p1/p0 = 0.99/0.22, so h = 12.3 as in the draft. |
+| Duty cycle (real) | 30% / 60% attackers run, flag rates 17% / 51%; w=0.25 cuts the 60% attacker to 75% of its CPU while compile-like jobs complete | ✅ Flag rates **17% / 51%**, neither killed; w=0.25 cuts the 60% attacker to **74%**; bursty-22 at w=0.25 not killed |
+| Fig. 2 timeline (real) | FP burst: 2.4 → 0.63 M hashes/s, recovers by ≈3.5 s; real attack stopped after 2.25 s | ✅ FP burst 2.25 → ~0.5 M/s (min share 0.19), back to share 1.0 at t = 6.75 s (Valkyrie: 3.75 s). Real attack killed by EIR at 33.5 s (13.5 s wall, about 2.25 CPU-s). Valkyrie kills it at its first label (already past N\*) |
 | Duty cycle (sim) | best evasion 14% (w=1) / 9.5% (w=0.5) of work | ⚠ Matches only for a **1-minute** horizon (13.6% / 9.3%). Over 10 min it is 7.9% / 5.9%, and over 1 h 4.0% / 3.7% (see §7, item 9). |
-| Overhead | ~1 ms per 250 ms epoch (0.4% of a core); per-PID 4.1% at 64 PIDs | |
+| Overhead | ~1 ms per 250 ms epoch (0.4% of a core); per-PID 4.1% at 64 PIDs | ✅ Lineage, 1 process: 0.80 ms (0.32%). Per-PID at 64 PIDs: 7.2%. Lineage at 64 processes: 2.05%; this rises because CPU-weighted evidence reads every process (cost of the §7, item 10 fix) |
 
 ## 7. Inconsistencies in the draft to resolve while building
 
@@ -122,7 +125,7 @@ These were found while reading the draft. The numbers the MVP produces will sett
 1. §I describes Valkyrie as "still malicious after N\* … the process **will be throttled**". It should say **terminated** (this matches §II-A).
 2. §IV-B: the equations for λ(d), Eq. (2)–(4) and the throttle curve did not survive in the text. Restore them from §2 of this plan.
 3. Setup gives r\*=0.48, while the Discussion says "at most **53%** of a core". Reconcile, or explain the extra slack epoch.
-4. Table II lists Valkyrie + CPU-window as "never", but the text implies Valkyrie kills after A_reset. Check against the real run.
+4. ~~Table II lists Valkyrie + CPU-window as "never", but the text implies Valkyrie kills after A_reset. Check against the real run.~~ **Resolved in Phase 4:** the table is right. Valkyrie + CPU-window obtains 2.62 CPU-s and is never killed in 30 s, because labels arrive per CPU-s, so under deep throttling N\* is never reached. The A_reset sentence applies to raw evidence only.
 5. RQ3 "Diverse": the phrase "1–6% of programs … resulted in an EIR" is garbled. It means "were terminated by EIR". Also "4% of programs were deemed **benign** in each epoch" should read **malicious** (FPR).
 6. Setup: "Benign cases identified by detectors are true positives" is unclear. It should probably say these count as **false positives**.
 7. The abstract says "ARL0 ≥ eθ∗h", which should be the superscript form e^{θ\*h}. The abstract also says "We do not terminate throttled jobs", which should be "benign throttled jobs".
@@ -138,6 +141,9 @@ These were found while reading the draft. The numbers the MVP produces will sett
     - With the fix, the same attacker is killed after 2.52 CPU-s, the same as a steady miner.
     - **The paper should describe this per-process attribution in §IV-D, and could list sleeper-sibling evasion as a resisted attack.**
 11. **(Found in Phase 3.)** In per-PID mode, a newly forked worker runs briefly in its parent's cgroup before it can be moved. With cgroup accounting, the idle supervisor is charged with the worker's CPU, gets flagged, and Valkyrie kills it after N\*. The per-PID baseline therefore needs per-process CPU accounting (`/proc/<pid>/schedstat`). With that, Valkyrie per-PID gives the paper's 97% at L = 0.5 s. Worth one sentence in §V on how the per-PID baseline was measured.
+12. **(Found in Phase 4.)** On the real kernel, the "PID-based policy" numbers (97% / 49% / 23% at L = 0.5 / 2 / 8 s) match **EIR's policy applied per PID** (96.5% / 62% / 26%), not Valkyrie per-PID (98% / 91% / 59%). Valkyrie per-PID with raw evidence barely throttles a 2 s worker, because a throttled worker's utilisation drops below the threshold (W4). The paper should say which policy produced the real-kernel PID-based markers.
+13. **(Found in Phase 4.)** Table I's "EIR keeps 91% of CPU" for compile-like jobs is **workload-sensitive**. Our compile-like jobs are flagged in 28–39% of windows (the paper's are about 31%) against a calibrated p0 of 0.22. EIR keeps none of them killed (✅), but the CPU retained is 51–77%. CPU retained falls steeply as a job's flag rate rises above p0. Suggest reporting the CPU retained together with each job's flag rate, or calibrating p0 on the benign set.
+14. **(Implementation lessons from Phase 4, worth one line each in §V.)** (a) Write `cpu.cfs_quota_us` / `cpu.cfs_period_us` **only when the value changes**. Each write refills the CFS bandwidth budget, so rewriting it every epoch leaked 60–100% extra CPU at low shares. (b) The weight/nice actuator only works if the unit's cgroup is a **sibling** of the competing tasks (a nested cgroup with no siblings ignores cpu.shares). (c) On WSL2, shared-memory progress counters must live on a Linux filesystem (`/dev/shm`), not `/mnt/c`.
 
 ## 8. Scope cuts (stated in the paper's limitations)
 

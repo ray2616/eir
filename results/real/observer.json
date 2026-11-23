@@ -1,0 +1,50 @@
+[
+ {
+  "policy": "eir",
+  "evidence": "raw",
+  "cpu_s": 26.277,
+  "hashes_M": 37.52,
+  "terminated_at_s": null,
+  "flag_rate": 0.5702
+ },
+ {
+  "policy": "eir",
+  "evidence": "budget",
+  "cpu_s": 1.1692,
+  "hashes_M": 1.61,
+  "terminated_at_s": 2.5,
+  "flag_rate": 0.9
+ },
+ {
+  "policy": "eir",
+  "evidence": "cpuwin",
+  "cpu_s": 2.5199,
+  "hashes_M": 3.87,
+  "terminated_at_s": 14.0,
+  "flag_rate": 0.9
+ },
+ {
+  "policy": "valkyrie",
+  "evidence": "raw",
+  "cpu_s": 4.4455,
+  "hashes_M": 6.86,
+  "terminated_at_s": 5.25,
+  "flag_rate": 0.5238
+ },
+ {
+  "policy": "valkyrie",
+  "evidence": "budget",
+  "cpu_s": 1.5532,
+  "hashes_M": 2.25,
+  "terminated_at_s": 5.5,
+  "flag_rate": 0.6364
+ },
+ {
+  "policy": "valkyrie",
+  "evidence": "cpuwin",
+  "cpu_s": 2.6169,
+  "hashes_M": 4.06,
+  "terminated_at_s": null,
+  "flag_rate": 0.9
+ }
+]

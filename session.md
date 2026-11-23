@@ -6,7 +6,26 @@ Update this file at the end of every working step. The newest entry goes at the 
 
 ## Current state (as of 2026-11-24)
 
-- **Phase:** **Phase 3 complete.** Phase 4 (real-kernel experiments) is next.
+- **Phase:** **Phase 4 complete.** Phase 5 (figures + paper sync) is next.
+- **Created or changed in Phase 4:**
+  - `eir/kernel/experiments.py`: 9 groups (actuators, observer, calibration, benign-budget, benign-cpuwin, pidhop, timeline, overhead, extras). It writes `results/real/<group>.json`, with logs in `results/real/logs/`.
+  - `scripts/run_phase4.sh` runs 5 groups in parallel on cores 2/4/6/8/10, with controllers on the odd cores. Full run about 11 min; add `--quick` for a short check.
+  - `scripts/summarize_real.py` prints all the real-kernel tables.
+  - New workloads: `scenario` (Fig. 2) and `fanout` (overhead). New policy `fixed` (Fig. 3).
+- **Three implementation bugs fixed in Phase 4** (all found in the dry run; the first full run was stopped and redone):
+  1. Rewriting quota/period every epoch refilled the CFS budget (a 0.1 share got 0.16–0.20). Now written only on change.
+  2. The progress mmap on `/mnt/c` was invisible to readers until exit. It now lives in `/dev/shm`.
+  3. Run cgroups nested under `eir/` made the weight actuator a no-op. Run cgroups now sit at the root (`eir-run-<pid>-<ts>`), and the stale cleanup spares live parallel runs.
+- **Phase 4 results** (full table in `mvp_plan.md` §6):
+  - **Fig. 3:** matches the paper.
+  - **Table II:** all six cells match within about 0.3 CPU-s; EIR + CPU-window gives 2.52 CPU-s, killed at 14.0 s.
+  - **Duty cycle:** flag rates 17% / 51%; w=0.25 → 74%. All match.
+  - **Overhead:** lineage 0.32% of a core.
+  - **PID hop:** lineage 7.5–11%; per-PID matches the paper only for EIR's policy (§7, item 12).
+  - **Table I:** kill counts as in the paper, but EIR keeps 51–77% of CPU, not 91% (§7, item 13).
+  - **Fig. 2:** FP recovered by 6.75 s; the attack is killed after 2.25 CPU-s.
+- **Draft issues** are now 14 items (§7). Item 4 is resolved: Table II is correct.
+- **Phase 3 status:** complete, see below.
 - **Created in Phase 3:**
   - `eir/workloads/`:
     - `common.py`: mmap progress counter, so updating it needs no syscalls
@@ -102,16 +121,19 @@ Update this file at the end of every working step. The newest entry goes at the 
 
 - **Phase 3:** built the workloads and the kernel layer (cgroups, sampler, detector, actuators, controller). The smoke tests exposed two attribution bugs: the supervisor being charged with a child's CPU, and sleeper-sibling masking. Fixed both, reran all 8 smoke cases (pass), added detector unit tests (36/36), logged draft issues 10 and 11, and committed.
 
+- **Phase 4:** wrote the experiment runner, then ran a quick dry run, which found three bugs (quota refill, `/mnt/c` mmap, weight nesting). Stopped the first full run, fixed the bugs and verified Fig. 3. Reran the full matrix (about 11 min, no errors) and reran the timeline at 45 s. Recorded results and draft issues 12–14, then committed.
+
 ## Next step
 
-- **Phase 4 (8:30–10:30): real-kernel experiments.** Write `eir/kernel/experiments.py` to run the matrix and write `results/real/*.json`:
-  - **Fig. 3:** actuator accuracy. Request shares {0.1, 0.25, 0.5, 0.75} × {quota, weight, signal} × {idle, contention}.
-  - **Table II:** steady miner for 30 s × {EIR, Valkyrie} × {raw, budget, cpuwin}.
-  - **Table I:** bursty × 3 seeds plus periodic × 1, about 40 s each. Run with none, Valkyrie and EIR, and with budget and cpuwin evidence. Reports CPU obtained relative to the none policy.
-  - **PID hop:** L ∈ {0.5, 2, 8} s × {Valkyrie per-PID, EIR lineage} × 3 runs, about 30 s each.
-  - **Fig. 2:** timeline (an FP burst, then a real attack).
-  - **Overhead:** lineage vs per-PID with many PIDs.
-- **Time budget:** about 20 minutes of wall-clock runs if every cell runs once, so keep the repeats low per the cut line.
+- **Phase 5 (10:30–12:00): figures + write-up (protected phase).**
+  - `eir/plots.py` generates the paper-style figures from `results/sim/*.json` and `results/real/*.json`:
+    - Fig. 2 (timeline: hashes/s, CPU share, allocated share)
+    - Fig. 3 (actuator accuracy)
+    - Fig. 4–6 (re-styled)
+    - Fig. 5 with the real-kernel markers
+  - Generate Tables I and II as Markdown.
+  - Fix the overlapping N\* labels in Fig. 6.
+  - Write `README.md`: method, how to reproduce, a results table vs the paper, limitations, the 14 draft issues, and the final abstract updated with the measured numbers.
 - Start when the user says to continue.
 
 ## Git status
@@ -121,9 +143,10 @@ Update this file at the end of every working step. The newest entry goes at the 
   - `91aa6a0` "Phase 0: repo skeleton, plan, session log, cgroup probe"
   - `4405823` "Phase 1: core EIR/Valkyrie policies and math acceptance tests"
   - `0933cbb` "Phase 2: Monte-Carlo simulator, experiments, figures"
-  - "Phase 3: real-kernel prototype (cgroups, detector, actuators, controller, workloads)"
+  - `204e8ba` "Phase 3: real-kernel prototype (cgroups, detector, actuators, controller, workloads)"
+  - "Phase 4: real-kernel experiments, actuator/accounting fixes, results"
 
-  The working tree was clean after the Phase 3 commit. `results/runs/` (per-run traces) is gitignored.
+  The working tree was clean after the Phase 4 commit. `results/runs/` (per-run traces) is gitignored. `results/real/*.json` and the logs are committed.
 - git is not installed in EirLab, so all git commands run from Windows.
 
 ## Key guidelines set by the user
@@ -162,3 +185,4 @@ The draft claims: benign terminations in 1 h cut from 100% to ≤1% at 5% per-ep
 
 ### 2026-11-24
 - The user said "Start Phase 3". Built the workloads and the kernel layer. The first smoke run showed two problems: the supervisor was charged with a child's CPU in per-PID mode, and a sleeping supervisor masked the miner in lineage + V = 0 mode. Fixed both: per-pid schedstat accounting, and the CPU-weighted `cpuwin` (keeping `cpuwin-unit` to demonstrate the evasion). Reran: 8/8 smoke cases as expected, 36/36 unit tests. Logged draft issues 10 and 11. Committed.
+- The user said "Start Phase 4". Wrote the experiment runner and parallel script. The quick dry run showed Fig. 3 was wrong; traced it to three bugs (quota rewrite refill, `/mnt/c` mmap visibility, nested-cgroup weight), stopped the first full run, and fixed them. Fig. 3 then matched the paper. Reran the full matrix (11 min, 0 errors) and the 45 s timeline. Nearly all numbers match the draft. New draft issues 12 (which per-PID policy) and 13 (Table I CPU retained is workload-sensitive), plus implementation lessons (14). Committed.

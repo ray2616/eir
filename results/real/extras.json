@@ -1,0 +1,45 @@
+[
+ {
+  "r": 0.3,
+  "w": 0.5,
+  "flag_rate": 0.1714,
+  "flag_rate_no_response": 0.1667,
+  "killed": false,
+  "killed_at_s": null,
+  "cpu_rel": 0.9885006877579092
+ },
+ {
+  "r": 0.3,
+  "w": 0.25,
+  "flag_rate": 0.1714,
+  "flag_rate_no_response": 0.1667,
+  "killed": false,
+  "killed_at_s": null,
+  "cpu_rel": 0.989392022008253
+ },
+ {
+  "r": 0.6,
+  "w": 0.5,
+  "flag_rate": 0.5079,
+  "flag_rate_no_response": 0.5694,
+  "killed": false,
+  "killed_at_s": null,
+  "cpu_rel": 0.876134050274385
+ },
+ {
+  "r": 0.6,
+  "w": 0.25,
+  "flag_rate": 0.434,
+  "flag_rate_no_response": 0.5694,
+  "killed": false,
+  "killed_at_s": null,
+  "cpu_rel": 0.7424599486634803
+ },
+ {
+  "job": "bursty-22",
+  "w": 0.25,
+  "killed": false,
+  "flag_rate": 0.2432,
+  "cpu_s": 27.9769
+ }
+]

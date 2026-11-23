@@ -1,0 +1,20 @@
+== observer (core 4)
+  R3-eir-raw: cpu=26.277 killed=False kill_t=None flag_rate=0.5702
+  R3-eir-budget: cpu=1.1692 killed=True kill_t=2.5 flag_rate=0.9
+  R3-eir-cpuwin: cpu=2.5199 killed=True kill_t=14.0 flag_rate=0.9
+  R3-valkyrie-raw: cpu=4.4455 killed=True kill_t=5.25 flag_rate=0.5238
+  R3-valkyrie-budget: cpu=1.5532 killed=True kill_t=5.5 flag_rate=0.6364
+  R3-valkyrie-cpuwin: cpu=2.6169 killed=False kill_t=None flag_rate=0.9
+== observer done in 89s
+== calibration (core 4)
+  CAL-raw-miner: cpu=20.0651 killed=False kill_t=None flag_rate=0.9753
+  CAL-raw-bursty0: cpu=36.1707 killed=False kill_t=None flag_rate=0.6463
+  CAL-raw-bursty1: cpu=36.7166 killed=False kill_t=None flag_rate=0.7195
+  CAL-raw-bursty2: cpu=36.076 killed=False kill_t=None flag_rate=0.6524
+  CAL-raw-periodic: cpu=10.9343 killed=False kill_t=None flag_rate=0.0
+  CAL-cpuwin-miner: cpu=20.105 killed=False kill_t=None flag_rate=0.9875
+  CAL-cpuwin-bursty0: cpu=35.9506 killed=False kill_t=None flag_rate=0.2448
+  CAL-cpuwin-bursty1: cpu=36.6062 killed=False kill_t=None flag_rate=0.2808
+  CAL-cpuwin-bursty2: cpu=36.3196 killed=False kill_t=None flag_rate=0.2759
+  CAL-cpuwin-periodic: cpu=10.8353 killed=False kill_t=None flag_rate=0.0
+== calibration done in 329s

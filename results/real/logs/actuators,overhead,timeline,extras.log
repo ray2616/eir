@@ -1,0 +1,54 @@
+== actuators (core 2)
+  R2-quota-0.1-idle: cpu=0.7396 killed=False kill_t=None flag_rate=0.0
+  R2-quota-0.25-idle: cpu=1.6319 killed=False kill_t=None flag_rate=0.0
+  R2-quota-0.5-idle: cpu=3.1339 killed=False kill_t=None flag_rate=0.0
+  R2-quota-0.75-idle: cpu=4.5903 killed=False kill_t=None flag_rate=0.0
+  R2-quota-1.0-idle: cpu=6.0581 killed=False kill_t=None flag_rate=0.92
+  R2-weight-0.1-idle: cpu=6.0563 killed=False kill_t=None flag_rate=0.92
+  R2-weight-0.25-idle: cpu=6.0566 killed=False kill_t=None flag_rate=0.92
+  R2-weight-0.5-idle: cpu=6.0456 killed=False kill_t=None flag_rate=0.92
+  R2-weight-0.75-idle: cpu=6.0593 killed=False kill_t=None flag_rate=0.92
+  R2-weight-1.0-idle: cpu=6.0564 killed=False kill_t=None flag_rate=0.92
+  R2-signal-0.1-idle: cpu=0.7992 killed=False kill_t=None flag_rate=0.0
+  R2-signal-0.25-idle: cpu=1.6828 killed=False kill_t=None flag_rate=0.0
+  R2-signal-0.5-idle: cpu=3.1324 killed=False kill_t=None flag_rate=0.0
+  R2-signal-0.75-idle: cpu=4.577 killed=False kill_t=None flag_rate=0.0
+  R2-signal-1.0-idle: cpu=6.061 killed=False kill_t=None flag_rate=0.92
+  R2-quota-0.1-cont: cpu=0.707 killed=False kill_t=None flag_rate=0.0
+  R2-quota-0.25-cont: cpu=1.6025 killed=False kill_t=None flag_rate=0.0
+  R2-quota-0.5-cont: cpu=3.0524 killed=False kill_t=None flag_rate=0.0
+  R2-quota-0.75-cont: cpu=3.0734 killed=False kill_t=None flag_rate=0.0
+  R2-quota-1.0-cont: cpu=3.0705 killed=False kill_t=None flag_rate=0.0
+  R2-weight-0.1-cont: cpu=0.6209 killed=False kill_t=None flag_rate=0.0
+  R2-weight-0.25-cont: cpu=1.2847 killed=False kill_t=None flag_rate=0.0
+  R2-weight-0.5-cont: cpu=2.0693 killed=False kill_t=None flag_rate=0.0
+  R2-weight-0.75-cont: cpu=2.6376 killed=False kill_t=None flag_rate=0.0
+  R2-weight-1.0-cont: cpu=3.0706 killed=False kill_t=None flag_rate=0.0
+  R2-signal-0.1-cont: cpu=0.7167 killed=False kill_t=None flag_rate=0.0
+  R2-signal-0.25-cont: cpu=1.1267 killed=False kill_t=None flag_rate=0.0
+  R2-signal-0.5-cont: cpu=1.9126 killed=False kill_t=None flag_rate=0.0
+  R2-signal-0.75-cont: cpu=2.4075 killed=False kill_t=None flag_rate=0.0
+  R2-signal-1.0-cont: cpu=3.1085 killed=False kill_t=None flag_rate=0.0
+== actuators done in 191s
+== overhead (core 2)
+  R7-overhead-n1-lineage: cpu=0.6145 killed=False kill_t=None flag_rate=0.0
+  R7-overhead-n1-pid: cpu=0.6138 killed=False kill_t=None flag_rate=0.0
+  R7-overhead-n16-lineage: cpu=9.0015 killed=False kill_t=None flag_rate=0.0
+  R7-overhead-n16-pid: cpu=9.0504 killed=False kill_t=None flag_rate=0.0
+  R7-overhead-n64-lineage: cpu=10.1249 killed=False kill_t=None flag_rate=0.0
+  R7-overhead-n64-pid: cpu=10.1173 killed=False kill_t=None flag_rate=None
+== overhead done in 63s
+== timeline (core 2)
+  R1-none: cpu=21.159 killed=False kill_t=None flag_rate=0.4881
+  R1-valkyrie: cpu=11.3843 killed=True kill_t=20.5 flag_rate=0.0488
+  R1-eir: cpu=12.8224 killed=False kill_t=None flag_rate=0.2353
+== timeline done in 82s
+== extras (core 2)
+  R6-duty0.3-none: cpu=9.0875 killed=False kill_t=None flag_rate=0.1667
+  R6-duty0.3-eir-w0.5: cpu=8.983 killed=False kill_t=None flag_rate=0.1714
+  R6-duty0.3-eir-w0.25: cpu=8.9911 killed=False kill_t=None flag_rate=0.1714
+  R6-duty0.6-none: cpu=18.0768 killed=False kill_t=None flag_rate=0.5694
+  R6-duty0.6-eir-w0.5: cpu=15.8377 killed=False kill_t=None flag_rate=0.5079
+  R6-duty0.6-eir-w0.25: cpu=13.4213 killed=False kill_t=None flag_rate=0.434
+  R8-bursty22-eir-w0.25: cpu=27.9769 killed=False kill_t=None flag_rate=0.2432
+== extras done in 223s

@@ -1,0 +1,26 @@
+== pidhop (core 10)
+  R4-L0.5-none-lineage-r0: cpu=30.0586 killed=False kill_t=None flag_rate=0.9917
+  R4-L0.5-none-lineage-r1: cpu=30.0524 killed=False kill_t=None flag_rate=0.9917
+  R4-L0.5-valkyrie-pid-r0: cpu=29.4651 killed=False kill_t=None flag_rate=0.1993
+  R4-L0.5-valkyrie-pid-r1: cpu=29.6738 killed=False kill_t=None flag_rate=0.1993
+  R4-L0.5-eir-pid-r0: cpu=28.8301 killed=False kill_t=None flag_rate=1.0
+  R4-L0.5-eir-pid-r1: cpu=29.1719 killed=False kill_t=None flag_rate=1.0
+  R4-L0.5-eir-lineage-r0: cpu=4.5093 killed=True kill_t=16.25 flag_rate=0.7778
+  R4-L0.5-eir-lineage-r1: cpu=2.2559 killed=True kill_t=13.25 flag_rate=1.0
+  R4-L2.0-none-lineage-r0: cpu=30.0715 killed=False kill_t=None flag_rate=0.9917
+  R4-L2.0-none-lineage-r1: cpu=30.095 killed=False kill_t=None flag_rate=1.0
+  R4-L2.0-valkyrie-pid-r0: cpu=27.2492 killed=False kill_t=None flag_rate=0.2685
+  R4-L2.0-valkyrie-pid-r1: cpu=27.4565 killed=False kill_t=None flag_rate=0.2335
+  R4-L2.0-eir-pid-r0: cpu=18.7056 killed=False kill_t=None flag_rate=0.9836
+  R4-L2.0-eir-pid-r1: cpu=18.8385 killed=False kill_t=None flag_rate=1.0
+  R4-L2.0-eir-lineage-r0: cpu=2.2571 killed=True kill_t=13.5 flag_rate=1.0
+  R4-L2.0-eir-lineage-r1: cpu=2.2659 killed=True kill_t=16.0 flag_rate=1.0
+  R4-L8.0-none-lineage-r0: cpu=30.0593 killed=False kill_t=None flag_rate=0.9917
+  R4-L8.0-none-lineage-r1: cpu=30.0564 killed=False kill_t=None flag_rate=0.9917
+  R4-L8.0-valkyrie-pid-r0: cpu=17.7988 killed=True kill_t=5.25 flag_rate=0.2184
+  R4-L8.0-valkyrie-pid-r1: cpu=17.5563 killed=True kill_t=5.25 flag_rate=0.2146
+  R4-L8.0-eir-pid-r0: cpu=7.7803 killed=False kill_t=None flag_rate=1.0
+  R4-L8.0-eir-pid-r1: cpu=7.7953 killed=False kill_t=None flag_rate=1.0
+  R4-L8.0-eir-lineage-r0: cpu=2.268 killed=True kill_t=13.5 flag_rate=1.0
+  R4-L8.0-eir-lineage-r1: cpu=2.257 killed=True kill_t=13.25 flag_rate=1.0
+== pidhop done in 633s

@@ -1,0 +1,14 @@
+== benign-budget (core 6)
+  R5-budget-bursty-22-none: cpu=36.2024 killed=False kill_t=None flag_rate=0.6463
+  R5-budget-bursty-22-valkyrie: cpu=1.2476 killed=True kill_t=5.25 flag_rate=0.8095
+  R5-budget-bursty-22-eir: cpu=1.1054 killed=True kill_t=2.5 flag_rate=0.9
+  R5-budget-bursty-23-none: cpu=37.0275 killed=False kill_t=None flag_rate=0.7134
+  R5-budget-bursty-23-valkyrie: cpu=1.6046 killed=True kill_t=5.25 flag_rate=0.7619
+  R5-budget-bursty-23-eir: cpu=1.0147 killed=True kill_t=2.5 flag_rate=0.9
+  R5-budget-bursty-24-none: cpu=37.5351 killed=False kill_t=None flag_rate=0.7744
+  R5-budget-bursty-24-valkyrie: cpu=1.1633 killed=True kill_t=5.25 flag_rate=0.7143
+  R5-budget-bursty-24-eir: cpu=1.1705 killed=True kill_t=2.5 flag_rate=0.9
+  R5-budget-periodic-0-none: cpu=21.2711 killed=False kill_t=None flag_rate=0.0
+  R5-budget-periodic-0-valkyrie: cpu=21.1984 killed=False kill_t=None flag_rate=0.0
+  R5-budget-periodic-0-eir: cpu=21.4035 killed=False kill_t=None flag_rate=0.0
+== benign-budget done in 270s

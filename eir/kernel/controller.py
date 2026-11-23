@@ -36,6 +36,8 @@ WORKLOADS = {
     "pidhop": "eir.workloads.pidhop",
     "bursty": "eir.workloads.benign --kind bursty",
     "periodic": "eir.workloads.benign --kind periodic",
+    "scenario": "eir.workloads.benign --kind scenario",
+    "fanout": "eir.workloads.fanout",
 }
 
 
@@ -47,9 +49,18 @@ class NoPolicy:
         return False
 
 
+class FixedPolicy(NoPolicy):
+    """Constant requested share, never kills (actuator-accuracy experiments, Fig. 3)."""
+
+    def __init__(self, share):
+        self.share = share
+
+
 def make_policy(cfg):
     if cfg.policy == "none":
         return NoPolicy()
+    if cfg.policy == "fixed":
+        return FixedPolicy(cfg.fixed_share)
     if cfg.policy == "valkyrie":
         return ValkyrieUnit(REAL_VALKYRIE.with_(n_star=cfg.n_star))
     p = REAL_EIR.with_(arl0=cfg.arl0, w=cfg.w, p1=cfg.p1, p0=cfg.p0, omega=cfg.omega,
@@ -92,8 +103,10 @@ class Controller:
         self.run_id = f"{stamp}-{cfg.tag}" if cfg.tag else stamp
         self.out = os.path.join(RUNS, self.run_id)
         os.makedirs(self.out, exist_ok=True)
-        self.progress_path = os.path.join(self.out, "progress.bin")
-        self.run_cg = CG.CGroup(os.path.join(CG.BASE, f"run-{os.getpid()}-{int(time.time())}")).create()
+        # live progress counter must be on a Linux filesystem: mmap writes to files on the
+        # Windows mount (/mnt/c, 9p) are not visible to readers until the writer exits
+        self.progress_path = f"/dev/shm/eir-progress-{self.run_id}.bin"
+        self.run_cg = CG.CGroup(CG.run_name(os.getpid())).create()
         self.units = []
         self.finished_units = []
         self.sampler = ProcSampler()
@@ -270,13 +283,18 @@ class Controller:
             self.proc.kill()
         if self.proc:
             self.proc.wait()
+        try:
+            os.remove(self.progress_path)
+        except OSError:
+            pass
 
 
 def parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--workload", choices=list(WORKLOADS), required=True)
     ap.add_argument("--wargs", default="", help="extra workload arguments, e.g. \"--L 2\"")
-    ap.add_argument("--policy", choices=["none", "valkyrie", "eir"], default="eir")
+    ap.add_argument("--policy", choices=["none", "fixed", "valkyrie", "eir"], default="eir")
+    ap.add_argument("--fixed-share", type=float, default=1.0, help="share for --policy fixed")
     ap.add_argument("--mode", choices=["lineage", "pid"], default="lineage")
     ap.add_argument("--evidence", choices=EVIDENCE_MODES, default="cpuwin")
     ap.add_argument("--actuator", choices=ACTUATORS, default="quota")

@@ -1,0 +1,86 @@
+{
+ "raw": [
+  {
+   "workload": "miner",
+   "wargs": "",
+   "labels": 81,
+   "flags": 79,
+   "flag_rate": 0.9753
+  },
+  {
+   "workload": "bursty",
+   "wargs": "--cpu 1000 --seed 0",
+   "labels": 164,
+   "flags": 106,
+   "flag_rate": 0.6463
+  },
+  {
+   "workload": "bursty",
+   "wargs": "--cpu 1000 --seed 1",
+   "labels": 164,
+   "flags": 118,
+   "flag_rate": 0.7195
+  },
+  {
+   "workload": "bursty",
+   "wargs": "--cpu 1000 --seed 2",
+   "labels": 164,
+   "flags": 107,
+   "flag_rate": 0.6524
+  },
+  {
+   "workload": "periodic",
+   "wargs": "--cpu 1000 --frame-cpu 0.02",
+   "labels": 84,
+   "flags": 0,
+   "flag_rate": 0.0
+  }
+ ],
+ "raw_summary": {
+  "p1_miner": 0.9753,
+  "p0_bursty": 0.6727642276422764,
+  "p0_periodic": 0.0
+ },
+ "cpuwin": [
+  {
+   "workload": "miner",
+   "wargs": "",
+   "labels": 80,
+   "flags": 79,
+   "flag_rate": 0.9875
+  },
+  {
+   "workload": "bursty",
+   "wargs": "--cpu 1000 --seed 0",
+   "labels": 143,
+   "flags": 35,
+   "flag_rate": 0.2448
+  },
+  {
+   "workload": "bursty",
+   "wargs": "--cpu 1000 --seed 1",
+   "labels": 146,
+   "flags": 41,
+   "flag_rate": 0.2808
+  },
+  {
+   "workload": "bursty",
+   "wargs": "--cpu 1000 --seed 2",
+   "labels": 145,
+   "flags": 40,
+   "flag_rate": 0.2759
+  },
+  {
+   "workload": "periodic",
+   "wargs": "--cpu 1000 --frame-cpu 0.02",
+   "labels": 43,
+   "flags": 0,
+   "flag_rate": 0.0
+  }
+ ],
+ "cpuwin_summary": {
+  "p1_miner": 0.9875,
+  "p0_bursty": 0.2672811059907834,
+  "p0_periodic": 0.0
+ }
+}

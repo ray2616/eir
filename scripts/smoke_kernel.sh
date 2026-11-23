@@ -14,4 +14,4 @@ run --workload pidhop --wargs "--L 0.5" --policy valkyrie --mode pid     --evide
 run --workload pidhop --wargs "--L 0.5" --policy eir      --mode lineage --evidence cpuwin      --duration 15 --tag smoke-pidhop-eir-lineage
 run --workload pidhop --wargs "--L 0.5" --policy eir      --mode lineage --evidence cpuwin-unit --duration 15 --tag smoke-pidhop-eir-lineage-unitV
 run --workload periodic --wargs "--cpu 2" --policy eir --evidence cpuwin --duration 30 --tag smoke-periodic-eir
-ls /sys/fs/cgroup/cpu/eir 2>/dev/null | grep -c run- || true
+ls /sys/fs/cgroup/cpu | grep -c "^eir-run-" || true

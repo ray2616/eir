@@ -16,7 +16,10 @@ ROOTS = {
     "cpuacct": "/sys/fs/cgroup/cpuacct",
     "freezer": "/sys/fs/cgroup/freezer",
 }
-BASE = "eir"
+# Run cgroups live directly under the hierarchy root (eir-run-<controller pid>-<time>), so a
+# unit's cpu.shares competes with other root-level tasks (needed for the weight actuator: a
+# weight only means something relative to siblings).
+RUN_PREFIX = "eir-run-"
 MIN_QUOTA_US = 1000
 
 
@@ -34,6 +37,11 @@ class CGroup:
     def __init__(self, rel):
         self.rel = rel
         self.path = {k: os.path.join(root, rel) for k, root in ROOTS.items()}
+        # last values written: writing cpu.cfs_period_us / cpu.cfs_quota_us refills the
+        # CFS bandwidth budget, so rewriting them every epoch would leak extra CPU.
+        self._period = None
+        self._quota = None
+        self._shares = None
 
     # -------------------------------------------------- lifecycle
     def create(self):
@@ -76,17 +84,25 @@ class CGroup:
 
     # -------------------------------------------------- actuation
     def set_quota(self, share, cores=1.0, period_us=100_000):
-        """Hard bandwidth limit floor(share * cores * P); share >= 1 removes the limit."""
+        """Hard bandwidth limit floor(share * cores * P); share >= 1 removes the limit.
+        Only writes when the value changes (each write refills the bandwidth budget)."""
         cpu = self.path["cpu"]
-        _write(os.path.join(cpu, "cpu.cfs_period_us"), period_us)
+        if self._period != period_us:
+            _write(os.path.join(cpu, "cpu.cfs_period_us"), period_us)
+            self._period = period_us
+            self._quota = None
         q = -1 if share >= 1.0 else max(MIN_QUOTA_US, int(math.floor(share * cores * period_us)))
-        _write(os.path.join(cpu, "cpu.cfs_quota_us"), q)
+        if q != self._quota:
+            _write(os.path.join(cpu, "cpu.cfs_quota_us"), q)
+            self._quota = q
         return q
 
     def set_weight(self, share):
         """CFS weight (Valkyrie-style actuator): only matters under contention (W3)."""
         w = max(2, int(round(1024 * min(1.0, share))))
-        _write(os.path.join(self.path["cpu"], "cpu.shares"), w)
+        if w != self._shares:
+            _write(os.path.join(self.path["cpu"], "cpu.shares"), w)
+            self._shares = w
         return w
 
     def clear_limits(self):
@@ -138,11 +154,23 @@ def destroy_tree(rel):
     cg.destroy()
 
 
+def run_name(controller_pid):
+    return f"{RUN_PREFIX}{controller_pid}-{int(time.time())}"
+
+
 def cleanup_stale():
-    """Remove leftovers of earlier (crashed) runs under /sys/fs/cgroup/*/eir."""
-    base = CGroup(BASE)
-    for d in child_dirs(base):
-        destroy_tree(os.path.join(BASE, d))
+    """Remove leftovers of crashed runs (eir-run-<controller pid>-<time> at the root).
+    Groups whose controller is still alive belong to a parallel run and are left alone."""
+    for d in child_dirs(CGroup("")):
+        if not d.startswith(RUN_PREFIX):
+            continue
+        pid = d[len(RUN_PREFIX):].split("-")[0]
+        if pid.isdigit() and os.path.exists(f"/proc/{pid}"):
+            continue
+        destroy_tree(d)
+    # legacy layout from earlier versions: /sys/fs/cgroup/*/eir/run-*
+    for d in child_dirs(CGroup("eir")):
+        destroy_tree(os.path.join("eir", d))
 
 
 def check_available():

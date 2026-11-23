@@ -1,0 +1,5 @@
+== timeline (core 2)
+  R1-none: cpu=35.947 killed=False kill_t=None flag_rate=0.7203
+  R1-valkyrie: cpu=11.1471 killed=True kill_t=20.5 flag_rate=0.0488
+  R1-eir: cpu=12.7627 killed=True kill_t=33.5 flag_rate=0.2745
+== timeline done in 100s

@@ -1,0 +1,14 @@
+== benign-cpuwin (core 8)
+  R5-cpuwin-bursty-22-none: cpu=36.2217 killed=False kill_t=None flag_rate=0.2778
+  R5-cpuwin-bursty-22-valkyrie: cpu=5.3568 killed=True kill_t=6.25 flag_rate=0.1905
+  R5-cpuwin-bursty-22-eir: cpu=27.9261 killed=False kill_t=None flag_rate=0.2703
+  R5-cpuwin-bursty-23-none: cpu=37.0855 killed=False kill_t=None flag_rate=0.3514
+  R5-cpuwin-bursty-23-valkyrie: cpu=4.9519 killed=False kill_t=None flag_rate=0.4737
+  R5-cpuwin-bursty-23-eir: cpu=19.0048 killed=False kill_t=None flag_rate=0.3026
+  R5-cpuwin-bursty-24-none: cpu=37.5069 killed=False kill_t=None flag_rate=0.3933
+  R5-cpuwin-bursty-24-valkyrie: cpu=5.5537 killed=True kill_t=7.0 flag_rate=0.3182
+  R5-cpuwin-bursty-24-eir: cpu=25.2387 killed=False kill_t=None flag_rate=0.43
+  R5-cpuwin-periodic-0-none: cpu=21.1745 killed=False kill_t=None flag_rate=0.0
+  R5-cpuwin-periodic-0-valkyrie: cpu=21.1917 killed=False kill_t=None flag_rate=0.0
+  R5-cpuwin-periodic-0-eir: cpu=20.7664 killed=False kill_t=None flag_rate=0.0
+== benign-cpuwin done in 425s

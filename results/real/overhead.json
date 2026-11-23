@@ -1,0 +1,38 @@
+[
+ {
+  "n_procs": 1,
+  "mode": "lineage",
+  "ms_per_epoch": 0.797,
+  "pct_of_core": 0.32
+ },
+ {
+  "n_procs": 1,
+  "mode": "pid",
+  "ms_per_epoch": 0.678,
+  "pct_of_core": 0.27
+ },
+ {
+  "n_procs": 16,
+  "mode": "lineage",
+  "ms_per_epoch": 1.942,
+  "pct_of_core": 0.78
+ },
+ {
+  "n_procs": 16,
+  "mode": "pid",
+  "ms_per_epoch": 4.362,
+  "pct_of_core": 1.74
+ },
+ {
+  "n_procs": 64,
+  "mode": "lineage",
+  "ms_per_epoch": 5.116,
+  "pct_of_core": 2.05
+ },
+ {
+  "n_procs": 64,
+  "mode": "pid",
+  "ms_per_epoch": 17.944,
+  "pct_of_core": 7.18
+ }
+]

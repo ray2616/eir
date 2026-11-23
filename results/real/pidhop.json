@@ -1,0 +1,182 @@
+[
+ {
+  "L_s": 0.5,
+  "policy": "none",
+  "mode": "lineage",
+  "evidence": "cpuwin",
+  "cpu_s": [
+   30.0586,
+   30.0524
+  ],
+  "rel_to_no_response": 1.0,
+  "killed_units": [
+   0,
+   0
+  ]
+ },
+ {
+  "L_s": 0.5,
+  "policy": "valkyrie",
+  "mode": "pid",
+  "evidence": "raw",
+  "cpu_s": [
+   29.4651,
+   29.6738
+  ],
+  "rel_to_no_response": 0.983828251068856,
+  "killed_units": [
+   0,
+   0
+  ]
+ },
+ {
+  "L_s": 0.5,
+  "policy": "eir",
+  "mode": "pid",
+  "evidence": "cpuwin",
+  "cpu_s": [
+   28.8301,
+   29.1719
+  ],
+  "rel_to_no_response": 0.9649149074212707,
+  "killed_units": [
+   0,
+   0
+  ]
+ },
+ {
+  "L_s": 0.5,
+  "policy": "eir",
+  "mode": "lineage",
+  "evidence": "cpuwin",
+  "cpu_s": [
+   4.5093,
+   2.2559
+  ],
+  "rel_to_no_response": 0.11254512485235649,
+  "killed_units": [
+   1,
+   1
+  ]
+ },
+ {
+  "L_s": 2.0,
+  "policy": "none",
+  "mode": "lineage",
+  "evidence": "cpuwin",
+  "cpu_s": [
+   30.0715,
+   30.095
+  ],
+  "rel_to_no_response": 1.0,
+  "killed_units": [
+   0,
+   0
+  ]
+ },
+ {
+  "L_s": 2.0,
+  "policy": "valkyrie",
+  "mode": "pid",
+  "evidence": "raw",
+  "cpu_s": [
+   27.2492,
+   27.4565
+  ],
+  "rel_to_no_response": 0.9092385297466197,
+  "killed_units": [
+   0,
+   0
+  ]
+ },
+ {
+  "L_s": 2.0,
+  "policy": "eir",
+  "mode": "pid",
+  "evidence": "cpuwin",
+  "cpu_s": [
+   18.7056,
+   18.8385
+  ],
+  "rel_to_no_response": 0.6240033905911097,
+  "killed_units": [
+   0,
+   0
+  ]
+ },
+ {
+  "L_s": 2.0,
+  "policy": "eir",
+  "mode": "lineage",
+  "evidence": "cpuwin",
+  "cpu_s": [
+   2.2571,
+   2.2659
+  ],
+  "rel_to_no_response": 0.0751747234756883,
+  "killed_units": [
+   1,
+   1
+  ]
+ },
+ {
+  "L_s": 8.0,
+  "policy": "none",
+  "mode": "lineage",
+  "evidence": "cpuwin",
+  "cpu_s": [
+   30.0593,
+   30.0564
+  ],
+  "rel_to_no_response": 1.0,
+  "killed_units": [
+   0,
+   0
+  ]
+ },
+ {
+  "L_s": 8.0,
+  "policy": "valkyrie",
+  "mode": "pid",
+  "evidence": "raw",
+  "cpu_s": [
+   17.7988,
+   17.5563
+  ],
+  "rel_to_no_response": 0.5881175799333618,
+  "killed_units": [
+   4,
+   4
+  ]
+ },
+ {
+  "L_s": 8.0,
+  "policy": "eir",
+  "mode": "pid",
+  "evidence": "cpuwin",
+  "cpu_s": [
+   7.7803,
+   7.7953
+  ],
+  "rel_to_no_response": 0.2590937142876154,
+  "killed_units": [
+   0,
+   0
+  ]
+ },
+ {
+  "L_s": 8.0,
+  "policy": "eir",
+  "mode": "lineage",
+  "evidence": "cpuwin",
+  "cpu_s": [
+   2.268,
+   2.257
+  ],
+  "rel_to_no_response": 0.07527151808928449,
+  "killed_units": [
+   1,
+   1
+  ]
+ }
+]
