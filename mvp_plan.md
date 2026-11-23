@@ -1,0 +1,150 @@
+# MVP Plan (12–16 hour build): EIR, an Evasion-Resilient, Evidence-Driven Post-Detection Throttling framework
+
+**Base paper:** R. Rajesh, R. Bidwai, S. Singh, V. Muley, T. Reddy, *EIR: Evasion-Resilient, Evidence-Driven Post-Detection Throttling for Time-Progressive Attacks* (draft, `Evasion_Resilient_..._Time_Progressive_Attacks - Copy.docx`).
+**Baseline it improves on:** Singh & Rebeiro, *Valkyrie*, DSN 2025 (arXiv:2504.15447).
+
+**Goal in one line:** build the prototype and the Monte-Carlo simulator that produce the EIR paper's evaluation. The evaluation shows that Valkyrie's per-process, fixed-horizon response has four weaknesses (W1–W4), and that EIR's four mechanisms fix them at about 2–3% benign slowdown and under 1% controller overhead.
+
+**Hard budget:** 12 hours of target work plus up to 4 hours of buffer. Every phase has a time box and a **cut line**.
+
+---
+
+## 1. What the MVP must reproduce
+
+| Weakness in Valkyrie | EIR mechanism | Evidence to produce | Priority |
+|---|---|---|---|
+| **W1** Any single malicious label after N\* kills the process, so long-running benign jobs eventually always die. | **Sequential evidence:** one-sided CUSUM over detector log-likelihood ratios. Threshold h = ln(ARL0)/θ\* (Theorem 1). | Fig. 4 (P(benign killed) vs runtime). Diverse-FPR batch experiment. Empirical ARL0 ≥ e^{θ\*h}. | **Must** |
+| **W2** State is per PID, so a PID-hopping attacker never becomes terminable. | **Lineage accountability:** one cgroup per flagged lineage. Children inherit it, and `cgroup.kill` kills the whole tree. | Fig. 5 (attack work vs worker lifetime L): simulation lines plus real-kernel points. | **Must** |
+| **W3** Nice/CFS weights do nothing on an idle core. | **Hard quota:** `cpu.max` bandwidth from the throttle curve s(S). | Fig. 3 (CPU obtained vs requested for nice, SIGSTOP and quota, with and without contention). | **Must** |
+| **W4** Throttling lowers the observed features, so the attack looks benign. | **CPU-time-indexed evidence:** one label per ω CPU-seconds, based on voluntary blocking (Proposition 2). | Table II (observer effect). Table I (real benign workloads). | **Must** |
+| Security–usability trade-off | ARL0 knob vs Valkyrie's N\* | Fig. 6 (attack progress vs P(benign killed)). | Should |
+| Timeline demo | — | Fig. 2 (throughput / CPU / share over time with an FP burst and then a real attack). | Should |
+| Duty-cycle attacker bound r\* | Proposition 1 | Simulated sweep of the duty cycle r. Real-kernel 30% and 60% attackers. | Should (simulation) / Stretch (real kernel) |
+| Overhead | — | Controller CPU per epoch: lineage vs per-PID at 64 PIDs. | Should |
+
+## 2. Core math (verified numerically before writing this plan)
+
+- Per-label log-likelihood ratios: `a = ln(p1/p0)` for a flag (d=1) and `b = ln((1−p1)/(1−p0))` for no flag (d=0).
+- CUSUM: `S ← max(0, S + (a if d else w·b))`. Terminate when `S ≥ h` **and** `n ≥ n_min`.
+- θ\* solves `p0·e^{θa} + (1−p0)·e^{θwb} = 1`. Then `h = ln(ARL0)/θ*`.
+- Duty-cycle bound: `q* = −wb/(a − wb)` and `r* = (q* − p0)/(p1 − p0)`.
+- Throttle curve: `s = r_min + (1 − r_min)(1 − min(1, S/h))^κ`. Write `⌊s·c·P⌋` µs to `cpu.max` with P = 100 ms (c = number of cores in the budget).
+
+**Acceptance tests.** The code must reproduce these values, all of which I recomputed:
+
+| Inputs | Expected |
+|---|---|
+| p1=0.9, p0=0.05, w=0.5, ARL0=10⁶ | θ\*=0.89, h=15.6, h/µ1≈6.2, r\*=0.27 |
+| same, w=1 | r\*=0.46 |
+| p1=0.99, p0=0.22, w=0.5, ARL0=10⁵ (real-kernel setup) | h=12.3, r\*=0.48 |
+
+## 3. Environment (matches the paper's setup)
+
+- **WSL2 distro `EirLab`** (Ubuntu 24.04.3, kernel 5.15.167.4, Python 3.12.3, 12 CPUs). The `Ubuntu` distro fails to start (`E_UNEXPECTED`). Runs as root (needed for cgroups). One core pinned (`taskset`).
+- **Python:** the system `python3` in EirLab, which already has numpy 1.26.4 and matplotlib 3.6.3. No venv, because nothing else is needed.
+- **cgroups are hybrid.** The cpu controller is on **v1** at `/sys/fs/cgroup/cpu`, so quotas go through `cpu.cfs_quota_us` / `cpu.cfs_period_us`. The v2 hierarchy has no controllers, so there is no `cpu.max` and no `cgroup.kill`. **Kill a lineage** by freezing it (the v1 `freezer` controller, if usable), then SIGKILL every PID in `cgroup.procs` in a loop until it is empty.
+- **Phase 0 probe (`scripts/probe_cgroups.py`), 2026-11-23: all pass.**
+
+  | Check | Result |
+  |---|---|
+  | Pinned busy loop, no limit | 1.000 core |
+  | Inside a cgroup with quota 25 ms / 100 ms period | 0.247 core |
+  | Fork inheritance | the child was automatically in the cgroup |
+  | v1 freezer | FROZEN works |
+  | Freeze, SIGKILL everything in `cgroup.procs`, thaw | the group is empty |
+
+  So hard quotas, lineage accounting and lineage kill all work on this kernel.
+- **Code location:** `C:\Users\rugve\PBL` (git repo on the Windows side). It runs inside EirLab at `/mnt/c/Users/rugve/PBL`.
+- **Rebuild from scratch.** The older prototype at `EirLab:/root/eir` is **not used, read or modified**.
+- One commit per phase.
+
+## 4. Architecture
+
+```
+eir/
+  core/
+    valkyrie.py      # Valkyrie Alg.1 state machine (P, C, T, N*, γ, s_min, A_reset)
+    eir.py           # EIR Alg.1: CPU-time accumulator, CUSUM, θ*/h/r* solver, throttle curve
+    params.py        # all parameters in one place (paper §VI-A values)
+  sim/
+    montecarlo.py    # vectorised numpy simulator sharing core/ logic (100 ms epochs)
+    experiments.py   # Fig.4, Fig.5 (sim), Fig.6, duty-cycle, Beta(0.8,19.2) batch, ARL0 check
+  kernel/
+    cgroups.py       # create/move/limit/kill; v2 cpu.max, v1 cfs_quota fallback
+    actuators.py     # quota | nice (Valkyrie-style weight) | SIGSTOP/SIGCONT
+    sampler.py       # Δu from cpu.stat usage_usec, Δv from voluntary_ctxt_switches
+    detector.py      # utilisation detector; evidence modes: raw | budget-norm | cpu-window
+    controller.py    # 250 ms loop; per-PID or lineage units; Valkyrie or EIR policy
+  workloads/
+    miner.py         # SHA-256 hashing loop (hashlib), writes hash count
+    dutycycle.py     # miner active for r of the time (wall-clock sleeps)
+    pidhop.py        # idle supervisor forking a miner worker every L seconds
+    benign_bursty.py # compile-like: CPU bursts plus voluntary blocking (sleep/IO)
+    benign_periodic.py # media-like: steady periodic frames
+  figs/  results/  tests/test_math.py
+```
+
+## 5. Phased schedule
+
+| Phase | Hours | Work | Done when | Cut line |
+|---|---|---|---|---|
+| **0. Setup** | 0:00–1:00 | Start WSL Ubuntu, root shell, venv, `git init`, skeleton. **Probe cgroups**: create a test cgroup, write `cpu.max`, move a PID, check whether `cgroup.kill` exists. | A test cgroup throttles a busy loop to ~25% as shown by `top`. First commit. | If v2 cpu is unavailable, use v1 `cfs_quota_us` and note it. |
+| **1. Core policies + math** | 1:00–2:30 | `valkyrie.py`, `eir.py` and `params.py` as pure functions. `test_math.py` covers the acceptance tests in §2. | All tests in §2 pass. | — (required by everything after it) |
+| **2. Monte-Carlo simulator** | 2:30–5:00 | Vectorised Bernoulli-label simulation for both policies, per-PID vs lineage, duty cycle r, PID-hop L. Produces Fig. 4, Fig. 5 (simulation lines), Fig. 6, the r\* sweep, the Beta(0.8,19.2) batch (60 s and 600 s jobs), and empirical ARL0 vs e^{θ\*h}. | Figures saved. Simulated numbers are close to the paper's (§6). | Drop the Beta batch and Fig. 6 (they move to buffer). Keep Fig. 4 and Fig. 5. |
+| **3. Real-kernel prototype** | 5:00–8:30 | Workloads, cgroup layer, three actuators, sampler, detector with three evidence modes, and a controller with per-PID and lineage modes, at 250 ms epochs. | A miner under EIR + lineage + quota + CPU-window is killed after ~2.5 CPU-s. A bursty benign job survives. | Drop the v1 fallback if v2 works. Implement the nice actuator only for Fig. 3. |
+| **4. Real-kernel experiments** | 8:30–10:30 | **Fig. 3** (actuator accuracy, ±contention). **Table II** (steady attacker 30 s × {EIR, Valkyrie} × {raw, budget-norm, CPU-window}). **Table I** (3 bursty seeds plus 1 periodic, 40 s). **PID hop** L ∈ {0.5, 2, 8} s × 3 runs × {per-PID, lineage}. **Fig. 2** timeline. **Overhead**. | Results CSVs complete. | One run per cell instead of three. Fig. 2 moves to buffer. |
+| **5. Figures + paper sync** | 10:30–12:00 | Generate all figures and tables. Fill the "measured" column of §6. Note every mismatch against the draft. | Figures committed, discrepancy list written. | — (protected) |
+| **Buffer / stretch** | 12:00–16:00 | In order: (1) real-kernel duty-cycle 30% / 60%, plus w=0.25; (2) anything cut above; (3) correlated-label simulation (Markov FP bursts) to test Theorem 1's independence assumption; (4) more seeds for Table I. | — | Hard stop at 16 h. |
+
+**Checkpoints** at hours 4, 8 and 12: if a phase is more than 1 hour behind, apply its cut line.
+
+## 6. Target numbers from the draft (to reproduce or correct)
+
+| Item | Paper claims | Measured |
+|---|---|---|
+| W1 sim: Valkyrie P(benign killed) | ≥ 99.7% within 1 min at f=1%; median 9.0 s (f=1%), 3.4 s (f=5%) | |
+| W1 sim: EIR P(benign killed) in 1 h | 0% at f ≤ 2%; 1.0% (w=1) / 0.5% (w=0.5) at f=5%; bound ≤ 3.6% | |
+| Beta(0.8,19.2) batch | Valkyrie kills 93–99%; EIR 1–6%; survivors slowed 1.8–3.2% | |
+| PID hop, sim | per-PID Valkyrie 96% (L=2), 74% (L=5); EIR per-PID 85% (L=2); lineage ≈ 0.1% | |
+| PID hop, real | per-PID 97% / 49% / 23% (L = 0.5 / 2 / 8 s); lineage 6% | |
+| Fig. 3 | no contention: nice → 1.00 core at a 0.1 request; quota ±0.01. Contention: nice 0.21 vs 0.25; quota 0.26 | |
+| Table II | EIR+raw 26.57 CPU-s, never killed; EIR+CPU-window 2.50 CPU-s, killed at 13.75 s; budget-norm 1.21 CPU-s | |
+| Table I | CPU-window EIR: 0/3 bursty killed, 91% CPU; Valkyrie 3/3 killed | |
+| Duty cycle (sim) | best evasion 14% (w=1) / 9.5% (w=0.5) of work | |
+| Overhead | ~1 ms per 250 ms epoch (0.4% of a core); per-PID 4.1% at 64 PIDs | |
+
+## 7. Inconsistencies in the draft to resolve while building
+
+These were found while reading the draft. The numbers the MVP produces will settle them.
+
+1. §I describes Valkyrie as "still malicious after N\* … the process **will be throttled**". It should say **terminated** (this matches §II-A).
+2. §IV-B: the equations for λ(d), Eq. (2)–(4) and the throttle curve did not survive in the text. Restore them from §2 of this plan.
+3. Setup gives r\*=0.48, while the Discussion says "at most **53%** of a core". Reconcile, or explain the extra slack epoch.
+4. Table II lists Valkyrie + CPU-window as "never", but the text implies Valkyrie kills after A_reset. Check against the real run.
+5. RQ3 "Diverse": the phrase "1–6% of programs … resulted in an EIR" is garbled. It means "were terminated by EIR". Also "4% of programs were deemed **benign** in each epoch" should read **malicious** (FPR).
+6. Setup: "Benign cases identified by detectors are true positives" is unclear. It should probably say these count as **false positives**.
+7. The abstract says "ARL0 ≥ eθ∗h", which should be the superscript form e^{θ\*h}. The abstract also says "We do not terminate throttled jobs", which should be "benign throttled jobs".
+
+## 8. Scope cuts (stated in the paper's limitations)
+
+- CPU actuator only; memory, I/O and network controllers are future work.
+- Utilisation and blocking based detector only; no HPCs on bare metal.
+- Benign labels are assumed independent (Theorem 1). Correlated labels are a buffer experiment only.
+- Saturated legitimate programs look miner-like, so they need a whitelist, which is not built.
+- A wall-clock sleeping attacker can impersonate blocking. It is bounded by r\* but not eliminated.
+
+## 9. Risks and fallbacks
+
+| Risk | Fallback |
+|---|---|
+| WSL2 cgroup hierarchy is hybrid and the cpu controller is not on v2 | Use v1 `cpu.cfs_quota_us` (the paper supports both). Kill by iterating `cgroup.procs`. |
+| VCPU migrates between P- and E-cores, so hashrate varies up to 3× | Report results in **CPU-seconds**, not hashes (as the paper does). Pin with `taskset`. |
+| Detector calibration differs from the paper's p1/p0 | Recalibrate p1/p0 from our own runs and recompute h and r\*. Report the values actually used. |
+| Short on time | Use the cut lines. The simulator (Phase 2) alone already gives W1, W2 and the trade-off results. |
+
+## 10. Deliverables
+
+1. The `eir/` package: a shared core, a simulator and a real-kernel controller.
+2. `results/*.csv` and `figs/` for Fig. 2–6 and Tables I–II.
+3. The completed "measured" column in §6 and a resolved list for §7, ready to paste back into the paper.
+4. A README with the reproduction commands (Ubuntu/WSL2), and git history with one commit per phase.
