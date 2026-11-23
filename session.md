@@ -4,9 +4,43 @@ Update this file at the end of every working step. The newest entry goes at the 
 
 ---
 
-## Current state (as of 2026-11-23)
+## Current state (as of 2026-11-24)
 
-- **Phase:** **Phase 2 complete.** Phase 3 (real-kernel prototype) is next.
+- **Phase:** **Phase 3 complete.** Phase 4 (real-kernel experiments) is next.
+- **Created in Phase 3:**
+  - `eir/workloads/`:
+    - `common.py`: mmap progress counter, so updating it needs no syscalls
+    - `miner.py`: SHA-256 miner
+    - `dutycycle.py`
+    - `pidhop.py`: supervisor plus a fork every L seconds
+    - `benign.py`: bursty (compile-like) and periodic (media-like) jobs with a fixed CPU workload
+  - `eir/kernel/`:
+    - `cgroups.py`: v1 cpu/cpuacct/freezer, quota, weight, freezer-based lineage kill, stale cleanup
+    - `sampler.py`: per-pid CPU from schedstat and voluntary switches
+    - `detector.py`: evidence modes `raw`, `budget`, `cpuwin` (CPU-weighted, default) and `cpuwin-unit` (the draft's V = 0)
+    - `actuators.py`: quota, weight and signal (SIGSTOP/SIGCONT)
+    - `controller.py`: 250 ms loop, lineage or per-PID units, policy none / valkyrie / eir, CLI, logs in `results/runs/<id>/` (gitignored)
+  - `scripts/smoke_kernel.sh`: 8 real-kernel smoke cases
+  - `tests/test_detector.py`: **36/36 unit tests pass in total**
+- **Phase 3 smoke results** (all as expected; no stray cgroups left behind):
+
+  | Case | Result |
+  |---|---|
+  | Miner, EIR + CPU-window | killed at **2.51 CPU-s** (paper 2.50) |
+  | Bursty benign, EIR + CPU-window | survives, flag rate 31–37% (paper 31%) |
+  | Bursty benign, Valkyrie + raw | killed at 5.25 s |
+  | Miner, EIR + raw | never killed, 89% CPU (paper 89%) |
+  | PID hop L = 0.5 s, Valkyrie per-PID | 97% (paper 97%) |
+  | PID hop, EIR lineage + CPU-weighted window | killed at 2.52 CPU-s |
+  | PID hop, EIR lineage + the draft's `cpuwin-unit` | **never killed (93% CPU), sleeper-sibling evasion** |
+  | Periodic benign | 0 flags |
+  | Controller overhead | about 0.85–1.5 ms per epoch |
+- **Two fixes made during Phase 3, both logged as draft issues** (`mvp_plan.md` §7, items 10 and 11):
+  - The draft's unit-level V lets a blocking sibling hide a miner. Fixed with CPU-weighted windows.
+  - Per-PID accounting must use per-process CPU, or the supervisor gets charged with a new child's CPU.
+- **Run a single controller case:** `wsl -d EirLab -u root -- bash -c "cd /mnt/c/Users/rugve/PBL && python3 -m eir.kernel.controller --workload miner --policy eir --evidence cpuwin --duration 20"`
+- **Run the smoke suite:** `wsl -d EirLab -u root -- bash scripts/smoke_kernel.sh` (run from the repo folder)
+- **Phase 2 status:** complete, see below.
 - **Created in Phase 2:**
   - `eir/sim/montecarlo.py`: vectorised `VecEir` / `VecValkyrie`, plus scenarios: benign kill times, attack until kill, PID hop (per-PID or lineage), duty cycle, benign batch.
   - `eir/sim/experiments.py`: experiments fig4, batch, fig5, duty, fig6 and arl. It writes `results/sim/*.json` and `figs/*.png`.
@@ -66,19 +100,18 @@ Update this file at the end of every working step. The newest entry goes at the 
 
 ## Previous step
 
-- **Phase 2:** built the vectorised simulator and the six experiments. Consistency tests pass. Ran the full experiments, filled in the measured column, and logged two new draft issues. Committed.
+- **Phase 3:** built the workloads and the kernel layer (cgroups, sampler, detector, actuators, controller). The smoke tests exposed two attribution bugs: the supervisor being charged with a child's CPU, and sleeper-sibling masking. Fixed both, reran all 8 smoke cases (pass), added detector unit tests (36/36), logged draft issues 10 and 11, and committed.
 
 ## Next step
 
-- **Phase 3 (5:00–8:30): real-kernel prototype** in `eir/kernel/` and `eir/workloads/`:
-  - **cgroups.py:** v1 cpu quota, plus freezer-based lineage kill (as in `scripts/probe_cgroups.py`)
-  - **actuators.py:** quota, nice/CFS weight, SIGSTOP/SIGCONT
-  - **sampler.py:** CPU time Δu from `/proc/<pid>/stat` or cpuacct; voluntary blocks Δv from `voluntary_ctxt_switches`
-  - **detector.py:** raw, budget-normalised and CPU-window evidence modes
-  - **controller.py:** 250 ms loop, per-PID or lineage units, Valkyrie or EIR policy
-  - **workloads:** miner (SHA-256), dutycycle, pidhop, benign_bursty, benign_periodic
-
-  **Done when:** a miner under EIR + lineage + quota + CPU-window is killed after ~2.5 CPU-s, and a bursty benign job survives.
+- **Phase 4 (8:30–10:30): real-kernel experiments.** Write `eir/kernel/experiments.py` to run the matrix and write `results/real/*.json`:
+  - **Fig. 3:** actuator accuracy. Request shares {0.1, 0.25, 0.5, 0.75} × {quota, weight, signal} × {idle, contention}.
+  - **Table II:** steady miner for 30 s × {EIR, Valkyrie} × {raw, budget, cpuwin}.
+  - **Table I:** bursty × 3 seeds plus periodic × 1, about 40 s each. Run with none, Valkyrie and EIR, and with budget and cpuwin evidence. Reports CPU obtained relative to the none policy.
+  - **PID hop:** L ∈ {0.5, 2, 8} s × {Valkyrie per-PID, EIR lineage} × 3 runs, about 30 s each.
+  - **Fig. 2:** timeline (an FP burst, then a real attack).
+  - **Overhead:** lineage vs per-PID with many PIDs.
+- **Time budget:** about 20 minutes of wall-clock runs if every cell runs once, so keep the repeats low per the cut line.
 - Start when the user says to continue.
 
 ## Git status
@@ -87,9 +120,10 @@ Update this file at the end of every working step. The newest entry goes at the 
 - Commits:
   - `91aa6a0` "Phase 0: repo skeleton, plan, session log, cgroup probe"
   - `4405823` "Phase 1: core EIR/Valkyrie policies and math acceptance tests"
-  - "Phase 2: Monte-Carlo simulator, experiments, figures"
+  - `0933cbb` "Phase 2: Monte-Carlo simulator, experiments, figures"
+  - "Phase 3: real-kernel prototype (cgroups, detector, actuators, controller, workloads)"
 
-  The working tree was clean after the Phase 2 commit.
+  The working tree was clean after the Phase 3 commit. `results/runs/` (per-run traces) is gitignored.
 - git is not installed in EirLab, so all git commands run from Windows.
 
 ## Key guidelines set by the user
@@ -125,3 +159,6 @@ The draft claims: benign terminations in 1 h cut from 100% to ≤1% at 5% per-ep
 - The user chose **rebuild from scratch**. Completed Phase 0: git repo, skeleton, `scripts/probe_cgroups.py` (5/5 pass), `mvp_plan.md` §3 updated, first commit.
 - The user said "Start Phase 1". Completed Phase 1: `params.py`, `eir.py`, `valkyrie.py` and `tests/test_math.py` (22/22 pass on the first run, after adding `tests/__init__.py` for discovery). Committed.
 - The user said "Start Phase 2". Completed Phase 2: vectorised simulator, consistency tests (29/29), and six experiments with four figures. The quick run showed a duty-cycle mismatch, so I refined the r grid and ran a horizon check. The paper's 14% / 9.5% match a 1-minute horizon. Batch kills were found not to be FPR > q\* jobs. The full run results are in `mvp_plan.md` §6, and the draft issues in §7 (items 8 and 9). Committed.
+
+### 2026-11-24
+- The user said "Start Phase 3". Built the workloads and the kernel layer. The first smoke run showed two problems: the supervisor was charged with a child's CPU in per-PID mode, and a sleeping supervisor masked the miner in lineage + V = 0 mode. Fixed both: per-pid schedstat accounting, and the CPU-weighted `cpuwin` (keeping `cpuwin-unit` to demonstrate the evasion). Reran: 8/8 smoke cases as expected, 36/36 unit tests. Logged draft issues 10 and 11. Committed.

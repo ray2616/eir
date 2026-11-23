@@ -108,9 +108,9 @@ eir/
 | PID hop, sim | per-PID Valkyrie 96% (L=2), 74% (L=5); EIR per-PID 85% (L=2); lineage ≈ 0.1% | ✅ 95.5% / 74.9%; 85.6%; lineage 0.06–0.08% |
 | Fig. 6 trade-off (sim) | Valkyrie kills benign w.p. 1 for every N\*; EIR kills none for ARL0 ≥ 1e5; EIR progress 2.4–4.2 | ✅ Valkyrie P=1 for all N\* (progress 4.2–9.1); EIR 0 kills for ARL0 ≥ 1e5, progress 2.5–4.4 |
 | Theorem 1 (empirical ARL0) | ARL0 ≥ e^{θ\*h} | ✅ All 6 settings respect the bound (empirical run length 3.6–6.7× the bound) |
-| PID hop, real | per-PID 97% / 49% / 23% (L = 0.5 / 2 / 8 s); lineage 6% | |
+| PID hop, real | per-PID 97% / 49% / 23% (L = 0.5 / 2 / 8 s); lineage 6% | Phase 3 smoke runs (15 s): Valkyrie per-PID at L = 0.5 s gets 97% ✅; EIR lineage is killed after 2.52 CPU-s. Full L sweep is in Phase 4. |
 | Fig. 3 | no contention: nice → 1.00 core at a 0.1 request; quota ±0.01. Contention: nice 0.21 vs 0.25; quota 0.26 | |
-| Table II | EIR+raw 26.57 CPU-s, never killed; EIR+CPU-window 2.50 CPU-s, killed at 13.75 s; budget-norm 1.21 CPU-s | |
+| Table II | EIR+raw 26.57 CPU-s, never killed; EIR+CPU-window 2.50 CPU-s, killed at 13.75 s; budget-norm 1.21 CPU-s | Phase 3 smoke runs (15–20 s, not the full table yet): EIR+raw never killed, 89% CPU ✅; EIR+CPU-window killed at **2.51 CPU-s** ✅ (9.5 s wall) |
 | Table I | CPU-window EIR: 0/3 bursty killed, 91% CPU; Valkyrie 3/3 killed | |
 | Duty cycle (sim) | best evasion 14% (w=1) / 9.5% (w=0.5) of work | ⚠ Matches only for a **1-minute** horizon (13.6% / 9.3%). Over 10 min it is 7.9% / 5.9%, and over 1 h 4.0% / 3.7% (see §7, item 9). |
 | Overhead | ~1 ms per 250 ms epoch (0.4% of a core); per-PID 4.1% at 64 PIDs | |
@@ -128,6 +128,16 @@ These were found while reading the draft. The numbers the MVP produces will sett
 7. The abstract says "ARL0 ≥ eθ∗h", which should be the superscript form e^{θ\*h}. The abstract also says "We do not terminate throttled jobs", which should be "benign throttled jobs".
 8. **(Found in Phase 2 simulation.)** RQ3 "Diverse" says the 1–6% of jobs EIR kills are "those that had an FPR above q\*". Under Beta(0.8, 19.2), only 0.07% of jobs have FPR > q\* (q\* = 0.28 for w=0.5, 0.44 for w=1). Only 0–3% of the killed jobs exceed q\*. The kills are finite-horizon CUSUM excursions by jobs with a **high but sub-q\*** FPR. Suggested rewording: "jobs with an elevated FPR (well above p0, though below q\*)".
 9. **(Found in Phase 2 simulation.)** The duty-cycle numbers (14% / 9.5%) reproduce only with a **1-minute horizon**, not the 10 minutes used for Fig. 5. State the horizon explicitly, or report the 10-minute values (7.9% / 5.9%).
+10. **(Found in Phase 3 on the real kernel. This is a design gap, not a typo.)** **Sleeper-sibling evasion of lineage + CPU-window evidence.**
+    - Algorithm 1 keeps one block counter V for the whole unit and flags a window only if V = 0. In a lineage, *any* process that blocks (for example, the PID-hopping supervisor's `waitpid` and `sleep`) marks every window as blocked, which hides a miner sibling.
+    - Measured: PID hop L = 0.5 s under EIR + lineage + `cpuwin-unit` is **never killed** (flag rate 45%, 93% of the CPU).
+    - **Fix (implemented as the default `cpuwin`):** CPU-weighted windows. A window is flagged when at least half of its attributed CPU came from processes that did not block in it.
+      - For a single process this is identical to V = 0.
+      - It is still indexed by CPU time, so Property 2 holds.
+      - An idle sleeper contributes no CPU and cannot mask a sibling.
+    - With the fix, the same attacker is killed after 2.52 CPU-s, the same as a steady miner.
+    - **The paper should describe this per-process attribution in §IV-D, and could list sleeper-sibling evasion as a resisted attack.**
+11. **(Found in Phase 3.)** In per-PID mode, a newly forked worker runs briefly in its parent's cgroup before it can be moved. With cgroup accounting, the idle supervisor is charged with the worker's CPU, gets flagged, and Valkyrie kills it after N\*. The per-PID baseline therefore needs per-process CPU accounting (`/proc/<pid>/schedstat`). With that, Valkyrie per-PID gives the paper's 97% at L = 0.5 s. Worth one sentence in §V on how the per-PID baseline was measured.
 
 ## 8. Scope cuts (stated in the paper's limitations)
 
