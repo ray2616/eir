@@ -6,7 +6,27 @@ Update this file at the end of every working step. The newest entry goes at the 
 
 ## Current state (as of 2026-11-23)
 
-- **Phase:** **Phase 0 complete.** The user chose to **rebuild from scratch**. Phase 1 (core policies + math) is next.
+- **Phase:** **Phase 1 complete.** Phase 2 (Monte-Carlo simulator) is next.
+- **Created in Phase 1:**
+  - `eir/core/params.py`: `EirParams` and `ValkyrieParams`, with the named sets `SIM_EIR`, `SIM_VALKYRIE` (100 ms) and `REAL_EIR`, `REAL_VALKYRIE` (250 ms, ω = 0.25 CPU-s).
+  - `eir/core/eir.py`:
+    - LLRs a and b, and the θ\* solver
+    - h, q\*, r\*, the Wald stopping estimate and the false-kill bound
+    - the throttle curve and `quota_us`
+    - `EirUnit`, with `observe(d)` (one label) and `epoch(du, dv, detector)` (Algorithm 1, labels per ω CPU-s)
+  - `eir/core/valkyrie.py`: `ValkyrieUnit` (Valkyrie Alg. 1). **Interpretation choices**, all configurable:
+    - incremental Fp and Fc (+1 per step)
+    - P and C reset when T returns to 0
+    - actuator `share = max(s_min, (1−γ)^T)`
+  - `tests/test_math.py`: **22 tests, all passing** in EirLab (0.54 s). They cover:
+    - every acceptance value: θ\*=0.89, h=15.6, h/µ1=6.2, r\*=0.27 / 0.46, and the real-kernel h=12.3, r\*=0.48, 9 labels = 2.25 CPU-s
+    - w=1 reducing to Page's CUSUM
+    - the throttle curve
+    - the CPU-time windows and Property 2
+    - an empirical ARL0 check against the bound
+    - Valkyrie W1 behaviour
+- **Run tests:** `wsl -d EirLab -u root -- bash -c "cd /mnt/c/Users/rugve/PBL && python3 -m unittest discover -s tests -t . -v"`
+- **Phase 0 result:** completed earlier, after the user chose to **rebuild from scratch**.
 - **Created in Phase 0:**
   - git repo in `C:\Users\rugve\PBL`, with `.gitattributes` (LF endings) and `.gitignore`
   - the `eir/` skeleton (`core/`, `sim/`, `kernel/`, `workloads/`), plus `tests/`, `figs/`, `results/` and `scripts/`
@@ -36,17 +56,29 @@ Update this file at the end of every working step. The newest entry goes at the 
 
 ## Previous step
 
-- **Phase 0:** ran `git init`, created the skeleton, wrote and ran the cgroup probe (all pass), updated `mvp_plan.md` §3 for EirLab and cgroup v1, and made the first commit.
+- **Phase 1:** wrote the core params, EIR and Valkyrie state machines, and 22 acceptance tests (all pass), then committed.
 
 ## Next step
 
-- **Phase 1 (1:00–2:30): core policies + math.** Write `eir/core/params.py`, `eir/core/valkyrie.py` (Valkyrie Alg. 1) and `eir/core/eir.py` (CUSUM, θ\*/h/r\* solver, throttle curve, CPU-time accumulator), plus `tests/test_math.py` with the acceptance values in `mvp_plan.md` §2.
+- **Phase 2 (2:30–5:00): Monte-Carlo simulator** (`eir/sim/montecarlo.py`, `eir/sim/experiments.py`). Use vectorised numpy Bernoulli labels at 100 ms epochs for Valkyrie and EIR, in per-PID and lineage modes. It produces:
+  - Fig. 4 (P(benign killed) vs runtime, f = 1% and 5%)
+  - Fig. 5 (PID hop vs L, simulation lines)
+  - Fig. 6 (trade-off: N\* vs ARL0)
+  - the duty-cycle r\* sweep
+  - the Beta(0.8, 19.2) batch (60 s and 600 s jobs)
+  - the empirical ARL0 check
+
+  It must also include a consistency test showing the vectorised sim matches `EirUnit` and `ValkyrieUnit`.
 - Start when the user says to continue.
 
 ## Git status
 
 - `C:\Users\rugve\PBL` is a git repo on branch `master`, created and committed on the Windows side with Git for Windows.
-- Last commit: **"Phase 0: repo skeleton, plan, session log, cgroup probe"**. The working tree was clean after that commit.
+- Commits:
+  - `91aa6a0` "Phase 0: repo skeleton, plan, session log, cgroup probe"
+  - "Phase 1: core EIR/Valkyrie policies and math acceptance tests"
+
+  The working tree was clean after the Phase 1 commit.
 - git is not installed in EirLab, so all git commands run from Windows.
 
 ## Key guidelines set by the user
@@ -80,3 +112,4 @@ The draft claims: benign terminations in 1 h cut from 100% to ≤1% at 5% per-ep
 - The user supplied the updated base paper (the EIR draft). Read it, verified its math numerically, and rewrote `mvp_plan.md` around EIR (W1–W4, target numbers, draft inconsistencies). Updated `session.md`.
 - The user said "Start Phase 0". The `Ubuntu` distro failed with E_UNEXPECTED, so `EirLab` was used. Probed the environment and cgroups (v1 cpu controller, no `cpu.max` or `cgroup.kill`). Discovered the existing prototype at `/root/eir` with 116 runs and results, and paused to ask whether to reuse or rebuild.
 - The user chose **rebuild from scratch**. Completed Phase 0: git repo, skeleton, `scripts/probe_cgroups.py` (5/5 pass), `mvp_plan.md` §3 updated, first commit.
+- The user said "Start Phase 1". Completed Phase 1: `params.py`, `eir.py`, `valkyrie.py` and `tests/test_math.py` (22/22 pass on the first run, after adding `tests/__init__.py` for discovery). Committed.
