@@ -6,7 +6,16 @@ Update this file at the end of every working step. The newest entry goes at the 
 
 ## Current state (as of 2026-11-24)
 
-- **Phase:** **Phase 4 complete.** Phase 5 (figures + paper sync) is next.
+- **Phase:** **Phase 5 complete. All planned phases (0–5) are done.** Only the optional buffer/stretch items in `mvp_plan.md` §5 remain.
+- **Created in Phase 5:**
+  - `eir/plots.py` → `figs/fig2_timeline.png`, `fig3_actuators.png`, `fig4_benign_kill.png`, `fig5_pid_hop.png` (sim lines plus real-kernel markers), `fig6_tradeoff.png`, `fig_duty.png`, plus `results/tables.md` (Tables I and II, PID hop, Fig. 3 data, overhead, duty, calibration).
+  - The figures use the validated categorical palette, with colour following the entity: EIR = blue, Valkyrie = orange, EIR w=1 = aqua, no response = neutral. Every figure was rendered and visually checked, and the layout collisions were fixed.
+  - `README.md`: method, reproduce commands, results-vs-draft table, findings for the paper, limitations, the **final abstract updated to the measured numbers**, and the layout.
+- **Regenerate everything:**
+  - `python3 -m eir.sim.experiments`
+  - `bash scripts/run_phase4.sh`
+  - `python3 -m eir.plots` (all inside EirLab as root, from the repo)
+- **Phase 4 status:** complete, see below.
 - **Created or changed in Phase 4:**
   - `eir/kernel/experiments.py`: 9 groups (actuators, observer, calibration, benign-budget, benign-cpuwin, pidhop, timeline, overhead, extras). It writes `results/real/<group>.json`, with logs in `results/real/logs/`.
   - `scripts/run_phase4.sh` runs 5 groups in parallel on cores 2/4/6/8/10, with controllers on the odd cores. Full run about 11 min; add `--quick` for a short check.
@@ -123,18 +132,15 @@ Update this file at the end of every working step. The newest entry goes at the 
 
 - **Phase 4:** wrote the experiment runner, then ran a quick dry run, which found three bugs (quota refill, `/mnt/c` mmap, weight nesting). Stopped the first full run, fixed the bugs and verified Fig. 3. Reran the full matrix (about 11 min, no errors) and reran the timeline at 45 s. Recorded results and draft issues 12–14, then committed.
 
+- **Phase 5:** wrote `eir/plots.py` (6 figures plus a tables file), reviewed every figure visually and fixed the layout, wrote the README with the final abstract, ran the full test suite (36/36), and committed.
+
 ## Next step
 
-- **Phase 5 (10:30–12:00): figures + write-up (protected phase).**
-  - `eir/plots.py` generates the paper-style figures from `results/sim/*.json` and `results/real/*.json`:
-    - Fig. 2 (timeline: hashes/s, CPU share, allocated share)
-    - Fig. 3 (actuator accuracy)
-    - Fig. 4–6 (re-styled)
-    - Fig. 5 with the real-kernel markers
-  - Generate Tables I and II as Markdown.
-  - Fix the overlapping N\* labels in Fig. 6.
-  - Write `README.md`: method, how to reproduce, a results table vs the paper, limitations, the 14 draft issues, and the final abstract updated with the measured numbers.
-- Start when the user says to continue.
+- **No planned work remains.** Optional, only if the user asks:
+  - stretch items from `mvp_plan.md` §5 (correlated-label simulation, more Table I seeds)
+  - apply the 14 draft issues to the paper docx
+  - publish the README as a shareable page
+- Wait for the user's instruction.
 
 ## Git status
 
@@ -144,9 +150,10 @@ Update this file at the end of every working step. The newest entry goes at the 
   - `4405823` "Phase 1: core EIR/Valkyrie policies and math acceptance tests"
   - `0933cbb` "Phase 2: Monte-Carlo simulator, experiments, figures"
   - `204e8ba` "Phase 3: real-kernel prototype (cgroups, detector, actuators, controller, workloads)"
-  - "Phase 4: real-kernel experiments, actuator/accounting fixes, results"
+  - `d9d3a09` "Phase 4: real-kernel experiments, actuator/accounting fixes, results"
+  - "Phase 5: figures, tables, README with final abstract"
 
-  The working tree was clean after the Phase 4 commit. `results/runs/` (per-run traces) is gitignored. `results/real/*.json` and the logs are committed.
+  The working tree was clean after the Phase 5 commit. `results/runs/` (per-run traces) is gitignored. `results/real/*.json` and the logs are committed.
 - git is not installed in EirLab, so all git commands run from Windows.
 
 ## Key guidelines set by the user
@@ -186,3 +193,4 @@ The draft claims: benign terminations in 1 h cut from 100% to ≤1% at 5% per-ep
 ### 2026-11-24
 - The user said "Start Phase 3". Built the workloads and the kernel layer. The first smoke run showed two problems: the supervisor was charged with a child's CPU in per-PID mode, and a sleeping supervisor masked the miner in lineage + V = 0 mode. Fixed both: per-pid schedstat accounting, and the CPU-weighted `cpuwin` (keeping `cpuwin-unit` to demonstrate the evasion). Reran: 8/8 smoke cases as expected, 36/36 unit tests. Logged draft issues 10 and 11. Committed.
 - The user said "Start Phase 4". Wrote the experiment runner and parallel script. The quick dry run showed Fig. 3 was wrong; traced it to three bugs (quota rewrite refill, `/mnt/c` mmap visibility, nested-cgroup weight), stopped the first full run, and fixed them. Fig. 3 then matched the paper. Reran the full matrix (11 min, 0 errors) and the 45 s timeline. Nearly all numbers match the draft. New draft issues 12 (which per-PID policy) and 13 (Table I CPU retained is workload-sensitive), plus implementation lessons (14). Committed.
+- The user said "Start Phase 5". Loaded the data-viz guidance and validated the palette (pass; aqua and yellow need relief, so legends, markers and tables are provided). Wrote `eir/plots.py`, then generated, reviewed and fixed the figures (Fig. 2 title/legend, Fig. 3 legend, Fig. 4 title/annotation, Fig. 5 legend). Wrote the README with the final abstract, corrected the test count to 36 (36/36 pass), and committed. All phases are done.
