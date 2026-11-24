@@ -6,7 +6,35 @@ Update this file at the end of every working step. The newest entry goes at the 
 
 ## Current state (as of 2026-11-24)
 
-- **Phase:** **Phase 5 complete. All planned phases (0–5) are done.** Only the optional buffer/stretch items in `mvp_plan.md` §5 remain.
+- **Phase 6 (live monitor + dashboard): built and verified, not yet committed.** The user asked for the real
+  project implementation with a process-monitoring UI (colour indicators, clear benign vs malicious distinction),
+  styled after `Reference/` (Ref1–Ref4 style guides), aligned with the final paper.
+- **Created in Phase 6:**
+  - `eir/monitor/engine.py`: `Monitor`, the draft's Algorithm 1 run continuously. Observed units = every host
+    process (shadow EIR, never throttled). Enforced units = catalog workloads or contained host processes
+    (lineage cgroup, hard quota, lineage kill; per-PID mode only for the Valkyrie W2 contrast). Event log with
+    hysteresis, job ground truth, snapshot JSON per epoch.
+  - `eir/monitor/risk.py`: verdict tiers on S/h (benign < 1/3 ≤ suspicious < 2/3 ≤ likely malicious; terminated).
+    Display only; enforcement stays the continuous throttle curve and h.
+  - `eir/monitor/procscan.py`: procfs process table (kernel threads skipped).
+  - `eir/monitor/server.py`, `__main__.py`: stdlib HTTP + SSE on 127.0.0.1:8765; POST guards (X-EIR-Request
+    header, JSON, loopback Host/Origin), CSP; SIGINT/SIGTERM/SIGHUP clean up all cgroups.
+  - `eir/monitor/static/` (`index.html`, `app.css`, `app.js`): dashboard. Flat hairline style from the
+    references, mono for technical values, light and dark themes, status colours from the data-viz status
+    palette with distinct icon shapes + text.
+  - `tests/test_monitor.py`: 11 tests (tiers, procfs, HTTP guards, real-kernel end-to-end). **47/47 pass.**
+  - README §8 documents the monitor and its live results.
+- **Run the monitor:** `wsl -d EirLab -u root -- bash -c "cd /mnt/c/Users/rugve/PBL && python3 -m eir.monitor"`,
+  then open http://localhost:8765 on Windows.
+- **Live results (match the paper):** miner killed at 2.51 CPU-s; EIR lineage kills the PID hopper (2.76 CPU-s)
+  while per-PID Valkyrie lets 53 PIDs run to the end; Valkyrie falsely kills the compile-like job (6.3 CPU-s),
+  EIR lets it finish; Fig. 2 scenario throttles at the FP burst and recovers, then is killed after 20 s;
+  overhead 0.4–1.1% of a core.
+- **Finding:** a wall-clock duty-cycle attacker (75%) is not killed. Under the quota it gets fewer CPU-s per
+  period, so its flag rate settles near q* (~58–60%) and EIR holds it at ~half a core (consistent with the
+  paper's duty-cycle results and Proposition 1). Catalog text says so.
+
+- **Phases 0–5:** complete (below). Phase 6 above was requested afterwards.
 - **Created in Phase 5:**
   - `eir/plots.py` → `figs/fig2_timeline.png`, `fig3_actuators.png`, `fig4_benign_kill.png`, `fig5_pid_hop.png` (sim lines plus real-kernel markers), `fig6_tradeoff.png`, `fig_duty.png`, plus `results/tables.md` (Tables I and II, PID hop, Fig. 3 data, overhead, duty, calibration).
   - The figures use the validated categorical palette, with colour following the entity: EIR = blue, Valkyrie = orange, EIR w=1 = aqua, no response = neutral. Every figure was rendered and visually checked, and the layout collisions were fixed.
@@ -121,12 +149,16 @@ Update this file at the end of every working step. The newest entry goes at the 
 - **Files in the project folder:**
   - `mvp_plan.md`: 12–16 hour plan to build the EIR prototype and simulator and reproduce the paper's Fig. 2–6 and Tables I–II.
   - `session.md`: this log.
-- **Code written so far:** none.
 - **Verified so far:** the EIR math. Recomputed θ\*=0.888, h=15.57, h/µ1=6.25 and r\*=0.271 (w=0.5), r\*=0.456 (w=1), plus the setup values h=12.31 and r\*=0.483. All match the paper and are now acceptance tests (`mvp_plan.md` §2).
 - **Found:** 7 inconsistencies or typos in the EIR draft (`mvp_plan.md` §7).
 - **Environment:** Windows 11. WSL2 distros: `Ubuntu` (target), `EirLab`, `docker-desktop`. All are stopped.
 
 ## Previous step
+
+- **Phase 6:** read the four Reference style guides and the kernel code; built the monitor engine (reusing
+  EirUnit, LabelSource cpuwin, quota actuator, lineage kill), server and dashboard; verified in the browser
+  (launch, inspector, containment, dark mode, layout) and fixed: shadow units now report "would kill",
+  event hysteresis, duty-cycle catalog claim corrected, table width. 47/47 tests pass.
 
 - **Phase 3:** built the workloads and the kernel layer (cgroups, sampler, detector, actuators, controller). The smoke tests exposed two attribution bugs: the supervisor being charged with a child's CPU, and sleeper-sibling masking. Fixed both, reran all 8 smoke cases (pass), added detector unit tests (36/36), logged draft issues 10 and 11, and committed.
 
@@ -136,10 +168,8 @@ Update this file at the end of every working step. The newest entry goes at the 
 
 ## Next step
 
-- **No planned work remains.** Optional, only if the user asks:
-  - stretch items from `mvp_plan.md` §5 (correlated-label simulation, more Table I seeds)
-  - apply the 14 draft issues to the paper docx
-  - publish the README as a shareable page
+- Commit Phase 6 (only when the user asks).
+- Optional: README screenshot of the dashboard, stretch items from `mvp_plan.md` §5, apply the draft issues to the docx.
 - Wait for the user's instruction.
 
 ## Git status
@@ -151,9 +181,9 @@ Update this file at the end of every working step. The newest entry goes at the 
   - `0933cbb` "Phase 2: Monte-Carlo simulator, experiments, figures"
   - `204e8ba` "Phase 3: real-kernel prototype (cgroups, detector, actuators, controller, workloads)"
   - `d9d3a09` "Phase 4: real-kernel experiments, actuator/accounting fixes, results"
-  - "Phase 5: figures, tables, README with final abstract"
+  - `beeaac0` "Phase 5: figures, tables, README with final abstract"
 
-  The working tree was clean after the Phase 5 commit. `results/runs/` (per-run traces) is gitignored. `results/real/*.json` and the logs are committed.
+  Phase 6 is uncommitted: new `eir/monitor/`, `tests/test_monitor.py`; modified `README.md`, `session.md`. `Reference/` (the user's style guides) is untracked. `results/runs/` (per-run traces) is gitignored. `results/real/*.json` and the logs are committed.
 - git is not installed in EirLab, so all git commands run from Windows.
 
 ## Key guidelines set by the user
@@ -191,6 +221,7 @@ The draft claims: benign terminations in 1 h cut from 100% to ≤1% at 5% per-ep
 - The user said "Start Phase 2". Completed Phase 2: vectorised simulator, consistency tests (29/29), and six experiments with four figures. The quick run showed a duty-cycle mismatch, so I refined the r grid and ran a horizon check. The paper's 14% / 9.5% match a 1-minute horizon. Batch kills were found not to be FPR > q\* jobs. The full run results are in `mvp_plan.md` §6, and the draft issues in §7 (items 8 and 9). Committed.
 
 ### 2026-11-24
+- The user asked to start the actual implementation with a process-monitoring UI (colour indicators, clear benign vs malicious distinction), using `Reference/` for the UI style and aligned with the final paper. Built Phase 6 (`eir/monitor/`): engine, procfs scan, verdict tiers, HTTP/SSE server, dashboard, 11 new tests (47/47 pass). Verified live in the browser pane; results in README §8.
 - The user said "Start Phase 3". Built the workloads and the kernel layer. The first smoke run showed two problems: the supervisor was charged with a child's CPU in per-PID mode, and a sleeping supervisor masked the miner in lineage + V = 0 mode. Fixed both: per-pid schedstat accounting, and the CPU-weighted `cpuwin` (keeping `cpuwin-unit` to demonstrate the evasion). Reran: 8/8 smoke cases as expected, 36/36 unit tests. Logged draft issues 10 and 11. Committed.
 - The user said "Start Phase 4". Wrote the experiment runner and parallel script. The quick dry run showed Fig. 3 was wrong; traced it to three bugs (quota rewrite refill, `/mnt/c` mmap visibility, nested-cgroup weight), stopped the first full run, and fixed them. Fig. 3 then matched the paper. Reran the full matrix (11 min, 0 errors) and the 45 s timeline. Nearly all numbers match the draft. New draft issues 12 (which per-PID policy) and 13 (Table I CPU retained is workload-sensitive), plus implementation lessons (14). Committed.
 - The user said "Start Phase 5". Loaded the data-viz guidance and validated the palette (pass; aqua and yellow need relief, so legends, markers and tables are provided). Wrote `eir/plots.py`, then generated, reviewed and fixed the figures (Fig. 2 title/legend, Fig. 3 legend, Fig. 4 title/annotation, Fig. 5 legend). Wrote the README with the final abstract, corrected the test count to 36 (36/36 pass), and committed. All phases are done.

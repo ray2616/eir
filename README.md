@@ -9,8 +9,11 @@ evaluation against the Valkyrie baseline (Singh & Rebeiro, DSN 2025).
 - **Real-kernel prototype:** a Python controller using cgroup-v1 quotas, lineage cgroups and per-process
   sampling on Linux 5.15 (WSL2). Reproduces Fig. 2, Fig. 3, Table I, Table II, the PID-hopping
   markers of Fig. 5, the duty-cycle attackers and the controller overhead.
-- **36 unit tests:** the math acceptance values from the draft, simulator ≡ reference state
-  machines, and the detector evidence modes.
+- **Live process monitor:** a dashboard that runs the same EIR controller continuously over every
+  process on the host, colour-codes each one as benign / suspicious / likely malicious / terminated,
+  and lets you launch attack and benign workloads or contain a running process (§8).
+- **47 unit tests:** the math acceptance values from the draft, simulator ≡ reference state
+  machines, the detector evidence modes, and the monitor (verdicts, HTTP guards, a real-kernel run).
 
 Planning documents: [`mvp_plan.md`](mvp_plan.md) (plan, claimed-vs-measured table, list of draft issues) and
 [`session.md`](session.md) (working log).
@@ -53,7 +56,7 @@ wsl -d EirLab -u root -- bash -c "cd /mnt/c/Users/rugve/PBL && python3 -m eir.pl
 
 | Step | Time | Output |
 |---|---|---|
-| Unit tests | ~1 s | 36 tests |
+| Unit tests | ~20 s (the monitor's real-kernel test runs ~15 s) | 47 tests |
 | Simulation experiments | ~70 s | `results/sim/*.json` |
 | Real-kernel experiments (5 groups in parallel on cores 2–11) | ~11 min | `results/real/*.json` |
 | Figures and tables | a few s | `figs/*.png`, `results/tables.md` |
@@ -148,10 +151,71 @@ All 14 items are listed with evidence in [`mvp_plan.md` §7](mvp_plan.md). The o
 eir/core/        params, EIR (CUSUM, threshold design, throttle curve), Valkyrie baseline
 eir/sim/         vectorised Monte-Carlo + experiments
 eir/kernel/      cgroups, sampler, detector, actuators, controller, real-kernel experiments
+eir/monitor/     live monitor: engine (observe + enforce), procfs scan, verdict tiers, HTTP server, static UI
 eir/workloads/   miner, duty-cycle, PID hopper, benign (bursty / periodic / scenario), fanout
 eir/plots.py     figures + results/tables.md
-tests/           math, simulator consistency, detector
+tests/           math, simulator consistency, detector, monitor
 scripts/         cgroup probe, smoke tests, phase-4 runner, results summary
 results/         sim/*.json, real/*.json, tables.md   (per-run traces in results/runs/, gitignored)
 figs/            Fig. 2–6 and the duty-cycle figure
 ```
+
+## 8. Live process monitor (dashboard)
+
+`eir/monitor/` turns the prototype into a working process-monitoring system. It runs the real-kernel EIR
+loop (same `EirUnit`, CPU-window detector, quota actuator and lineage kill as `eir/kernel/controller.py`,
+same draft §VI-A parameters) every 250 ms, and serves a dashboard on `http://localhost:8765`.
+
+Start it (PowerShell), then open http://localhost:8765 in a browser on Windows:
+
+```powershell
+wsl -d EirLab -u root -- bash -c "cd /mnt/c/Users/rugve/PBL && python3 -m eir.monitor"
+```
+
+Stop it with Ctrl+C. On exit it stops every launched job, releases contained processes and removes its cgroups.
+Standard library only; nothing to install.
+
+**Two kinds of units**
+
+| Kind | What it is | What EIR does |
+|---|---|---|
+| Observed | every user-space process on the host, one unit per PID | *Shadow* evaluation: labels, CUSUM and the share EIR would apply are shown; nothing is throttled or killed. If the evidence crosses h, the event log says "EIR would kill it now". |
+| Enforced | a workload launched from the catalog, or a host process you **contain** | Own lineage cgroup (children inherit it), hard CFS quota from s(S), and the whole lineage is killed at S ≥ h, n ≥ n_min. Evidence gathered while observed carries over on containment. |
+
+**Verdict colours.** Every row carries a coloured pill with its own icon shape and text, so the verdict is never colour-only:
+
+| Verdict | Rule (display only) | Look |
+|---|---|---|
+| Benign | S/h < 1/3 | green circle-check |
+| Suspicious | 1/3 ≤ S/h < 2/3 (EIR quota ≈ 16–47%) | amber triangle, amber row accent |
+| Likely malicious | S/h ≥ 2/3 (quota under ≈ 16%) | red octagon, red-tinted row |
+| Terminated | the policy killed the unit (S ≥ h, n ≥ n_min) | dark square-X, struck-through row |
+
+The tiers only label the paper's statistic; enforcement is the continuous throttle curve and the h threshold.
+For Valkyrie units the score is the throttle depth 1 − (1 − γ)^T.
+
+**Dashboard parts:** verdict summary tiles (click to filter), the process table (verdict, PID, command,
+unit, CPU, S/h meter with tier ticks, CPU allowed, last detector labels, 40 s trend), an inspector for the
+selected unit (why sentence, S/h vs h, flag rate vs q\*, evidence and CPU charts with hover read-outs,
+label strip, lineage PIDs, Contain / Kill lineage / Release), a launch form (workload, EIR / Valkyrie /
+observe-only, lineage / per-PID, duration), job cards that compare the outcome with the workload's ground
+truth, an event log, and the live parameter set (θ\*, h, q\*, r\*, …).
+
+**What it shows live (measured in EirLab, 2026-11-24):**
+
+| Launch | Result |
+|---|---|
+| Cryptominer, EIR, lineage | killed after 2.51–2.52 CPU-s (draft: 2.25 CPU-s for 9 flagged labels; the first label carries Python start-up I/O) |
+| PID-hopping miner, EIR, lineage | whole tree killed after 2.76 CPU-s |
+| PID-hopping miner, Valkyrie, per-PID | 53 fresh PIDs, none killed, the attack runs to the end (W2) |
+| Compile-like job, EIR | briefly suspicious, recovers, completes |
+| Compile-like job, Valkyrie | falsely terminated after 6.3 CPU-s (W1) |
+| Media-like job, EIR | never flagged, completes |
+| Fig. 2 scenario, EIR | throttled at the 2 s false-positive burst (peak 49% of h), recovers, killed after the attack starts at 20 s |
+| Duty-cycle miner 75%, EIR | not killed: under the quota its flag rate settles at q\* ≈ 59% and it is held to about half a core (Proposition 1) |
+| Stray `python3 -c 'while 1: pass'` on the host | observed as likely malicious within 2 s; once contained, killed on its next label |
+| Controller cost | 0.4–1.1% of one core (1–2.7 ms per 250 ms epoch, all host processes plus jobs) |
+
+**Safety.** The server binds to 127.0.0.1 only. Workloads come from a fixed catalog (no arbitrary commands).
+State-changing requests must be same-origin JSON with an `X-EIR-Request` header and a loopback `Host`,
+which blocks cross-site requests and DNS rebinding. PID 1 and the monitor's own ancestors cannot be contained.
