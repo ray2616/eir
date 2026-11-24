@@ -6,7 +6,7 @@ Update this file at the end of every working step. The newest entry goes at the 
 
 ## Current state (as of 2026-11-24)
 
-- **Phase 6 (live monitor + dashboard): built and verified, not yet committed.** The user asked for the real
+- **Phase 6 (live monitor + dashboard): built, verified and committed (`a0a244f`).** The user asked for the real
   project implementation with a process-monitoring UI (colour indicators, clear benign vs malicious distinction),
   styled after `Reference/` (Ref1–Ref4 style guides), aligned with the final paper.
 - **Created in Phase 6:**
@@ -168,7 +168,6 @@ Update this file at the end of every working step. The newest entry goes at the 
 
 ## Next step
 
-- Commit Phase 6 (only when the user asks).
 - Optional: README screenshot of the dashboard, stretch items from `mvp_plan.md` §5, apply the draft issues to the docx.
 - Wait for the user's instruction.
 
@@ -183,7 +182,9 @@ Update this file at the end of every working step. The newest entry goes at the 
   - `d9d3a09` "Phase 4: real-kernel experiments, actuator/accounting fixes, results"
   - `beeaac0` "Phase 5: figures, tables, README with final abstract"
 
-  Phase 6 is uncommitted: new `eir/monitor/`, `tests/test_monitor.py`; modified `README.md`, `session.md`. `Reference/` (the user's style guides) is untracked. `results/runs/` (per-run traces) is gitignored. `results/real/*.json` and the logs are committed.
+  - `a0a244f` "Phase 6: live process monitor and dashboard" (also adds the user's `Reference/` style guides)
+
+  The working tree is clean after the Phase 6 commit. `results/runs/` (per-run traces) is gitignored. `results/real/*.json` and the logs are committed.
 - git is not installed in EirLab, so all git commands run from Windows.
 
 ## Key guidelines set by the user
