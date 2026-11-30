@@ -77,6 +77,16 @@ function confirmDialog(title, text, okText, danger) {
 
 // ------------------------------------------------------------------ connection
 function connect() {
+  if (new URLSearchParams(location.search).has("snapshot")) {
+    // one-shot view (printing, export, headless capture): render the current state once, no live stream
+    fetch("/api/state").then((r) => r.json()).then((s) => {
+      ui.snap = s;
+      $("live").classList.remove("down");
+      render();
+      $("live-text").textContent = `snapshot · t ${s.t.toFixed(1)} s`;
+    });
+    return;
+  }
   const es = new EventSource("/api/stream");
   es.onmessage = (m) => {
     try { ui.snap = JSON.parse(m.data); } catch { return; }
@@ -190,7 +200,7 @@ function updateRow(tr, r) {
   const fill = c.ev.querySelector(".fill");
   fill.style.width = Math.max(r.score > 0 ? 3 : 0, r.score * 100) + "%";
   c.ev.querySelector(".val").textContent = pct(r.score);
-  if (r.kind === "observed") c.share.textContent = r.would_kill ? "(would kill)" : r.share >= 1 ? "100%" : `(${pct(r.share)})`;
+  if (r.kind === "observed") c.share.textContent = r.would_kill ? "(kill)" : r.share >= 1 ? "100%" : `(${pct(r.share)})`;
   else c.share.textContent = r.state === "terminated" ? "0%" : pct(r.share);
   c.share.title = r.kind === "observed" ? "Shadow value: what EIR would allow. Observed processes are not throttled." : "Hard CPU quota currently enforced";
   if (k.l !== r.recent) { drawLabels(c.labels.firstChild, r.recent.slice(-14)); k.l = r.recent; }
@@ -588,6 +598,11 @@ function init() {
     if (ui.snap) render();
   });
   try { const t = localStorage.getItem("eir-theme"); if (t) document.documentElement.dataset.theme = t; } catch { /* ignore */ }
+  const qt = new URLSearchParams(location.search).get("theme");   // ?theme=light|dark overrides
+  if (qt === "light" || qt === "dark") document.documentElement.dataset.theme = qt;
+  // deep link: #unit=<id> preselects a unit in the inspector (e.g. #unit=J1)
+  const m = /^#unit=([\w-]+)$/.exec(location.hash);
+  if (m) ui.selected = m[1];
   connect();
 }
 

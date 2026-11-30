@@ -1,0 +1,4 @@
+# Simulator, plots and paper figures. The kernel prototype and the live monitor (eir/kernel,
+# eir/monitor) use only the Python standard library. Tested with Python 3.12, numpy 1.26, matplotlib 3.6.
+numpy>=1.24
+matplotlib>=3.6   # also installs Pillow, which paper/build_paper.py uses

@@ -2,3 +2,14 @@ __pycache__/
 *.pyc
 results/runs/
 .venv/
+
+# Private working notes and design references (kept locally, not published)
+session.md
+mvp_plan.md
+Reference/
+
+# Paper: author details stay local; built documents are not published before acceptance
+paper/authors.json
+paper/*.docx
+paper/*.pdf
+~$*

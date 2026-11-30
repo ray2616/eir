@@ -1,6 +1,6 @@
-# EIR: Evasion-Resilient, Evidence-Driven Post-Detection Throttling (MVP)
+# EIR: Evasion-Resilient, Evidence-Driven Post-Detection Throttling
 
-This is a from-scratch prototype and simulator for the EIR paper draft (*EIR: Evasion-Resilient,
+A research prototype and simulator for the EIR paper (*EIR: Evasion-Resilient,
 Evidence-Driven Post-Detection Throttling for Time-Progressive Attacks*). It reproduces the draft's
 evaluation against the Valkyrie baseline (Singh & Rebeiro, DSN 2025).
 
@@ -15,8 +15,35 @@ evaluation against the Valkyrie baseline (Singh & Rebeiro, DSN 2025).
 - **47 unit tests:** the math acceptance values from the draft, simulator ≡ reference state
   machines, the detector evidence modes, and the monitor (verdicts, HTTP guards, a real-kernel run).
 
-Planning documents: [`mvp_plan.md`](mvp_plan.md) (plan, claimed-vs-measured table, list of draft issues) and
-[`session.md`](session.md) (working log).
+> **Status: research prototype.** It runs on Linux (or WSL2 on Windows) as root and needs the
+> **cgroup v1** `cpu`, `cpuacct` and `freezer` controllers. It is not end-user security software: the
+> detector is a simple CPU-utilisation/blocking detector and the attacks are SHA-256 stand-ins, not real malware.
+
+## Quick start
+
+**Requirements**
+
+| Part | Platform | Needs |
+|---|---|---|
+| Maths core, simulator, and their tests (`test_math`, `test_sim`, `test_detector`) | any OS, Python 3.10+ | `pip install -r requirements.txt` |
+| Real-kernel prototype and live monitor (`eir/kernel`, `eir/monitor`) | Linux or WSL2, **root** | cgroup v1 `cpu`, `cpuacct`, `freezer` mounted under `/sys/fs/cgroup` (standard library only) |
+
+Most distributions booted natively now use cgroup v2 only; the prototype was developed and measured on
+WSL2 (Ubuntu 24.04, kernel 5.15), whose hybrid hierarchy keeps the cgroup v1 CPU controller. Check a
+machine with `sudo python3 scripts/probe_cgroups.py`.
+
+**Run it** (from the repository root, on Linux or inside WSL2):
+
+```bash
+pip install -r requirements.txt
+python3 -m unittest tests.test_math tests.test_sim tests.test_detector   # any OS
+sudo python3 -m unittest discover -s tests -t .   # all 47 tests (Linux/WSL2, root)
+sudo python3 -m eir.monitor                       # live dashboard on http://localhost:8765
+```
+
+On Windows, run the same commands inside a WSL2 distro, for example
+`wsl -d <distro> -u root -- bash -c "cd /mnt/c/path/to/repo && python3 -m eir.monitor"`,
+then open http://localhost:8765 in a Windows browser.
 
 ---
 
@@ -35,23 +62,23 @@ Core math (checked by `tests/test_math.py`): `a = ln(p1/p0)`, `b = ln((1−p1)/(
 
 ## 2. Reproduce
 
-Everything runs as root inside a WSL2 Ubuntu distro (here `EirLab`: Ubuntu 24.04, kernel 5.15, Python 3.12,
+Everything runs as root inside a WSL2 Ubuntu distro (ours is named `EirLab`: Ubuntu 24.04, kernel 5.15, Python 3.12,
 numpy, matplotlib; hybrid cgroups with the cpu controller on v1). From PowerShell:
 
 ```powershell
-wsl -d EirLab -u root -- bash -c "cd /mnt/c/Users/rugve/PBL && python3 -m unittest discover -s tests -t ."
+wsl -d EirLab -u root -- bash -c "cd /mnt/c/path/to/repo && python3 -m unittest discover -s tests -t ."
 ```
 
 ```powershell
-wsl -d EirLab -u root -- bash -c "cd /mnt/c/Users/rugve/PBL && python3 -m eir.sim.experiments"
+wsl -d EirLab -u root -- bash -c "cd /mnt/c/path/to/repo && python3 -m eir.sim.experiments"
 ```
 
 ```powershell
-wsl -d EirLab -u root -- bash -c "cd /mnt/c/Users/rugve/PBL && bash scripts/run_phase4.sh"
+wsl -d EirLab -u root -- bash -c "cd /mnt/c/path/to/repo && bash scripts/run_phase4.sh"
 ```
 
 ```powershell
-wsl -d EirLab -u root -- bash -c "cd /mnt/c/Users/rugve/PBL && python3 -m eir.plots && python3 scripts/summarize_real.py"
+wsl -d EirLab -u root -- bash -c "cd /mnt/c/path/to/repo && python3 -m eir.plots && python3 scripts/summarize_real.py"
 ```
 
 | Step | Time | Output |
@@ -64,7 +91,7 @@ wsl -d EirLab -u root -- bash -c "cd /mnt/c/Users/rugve/PBL && python3 -m eir.pl
 A single controller run, for example a miner under EIR with CPU-window evidence:
 
 ```powershell
-wsl -d EirLab -u root -- bash -c "cd /mnt/c/Users/rugve/PBL && python3 -m eir.kernel.controller --workload miner --policy eir --evidence cpuwin --duration 20"
+wsl -d EirLab -u root -- bash -c "cd /mnt/c/path/to/repo && python3 -m eir.kernel.controller --workload miner --policy eir --evidence cpuwin --duration 20"
 ```
 
 Other quick checks: `scripts/probe_cgroups.py` (is cgroup throttling available?) and `scripts/smoke_kernel.sh`
@@ -72,8 +99,7 @@ Other quick checks: `scripts/probe_cgroups.py` (is cgroup throttling available?)
 
 ## 3. Results vs the draft
 
-The full claimed-vs-measured table is in [`mvp_plan.md` §6](mvp_plan.md), and all measured tables are in
-[`results/tables.md`](results/tables.md). Highlights:
+All measured tables are in [`results/tables.md`](results/tables.md), and the raw data in `results/`. Highlights:
 
 | Experiment | Draft | Measured | |
 |---|---|---|---|
@@ -99,7 +125,7 @@ The full claimed-vs-measured table is in [`mvp_plan.md` §6](mvp_plan.md), and a
 
 ## 4. Findings for the paper
 
-All 14 items are listed with evidence in [`mvp_plan.md` §7](mvp_plan.md). The ones that change content are below.
+Findings from building and measuring the prototype that change the paper's content:
 
 - **10. Sleeper-sibling evasion (a design gap).**
   - **The problem:** Algorithm 1's single block counter V for the whole unit lets any blocking process in a lineage (for example, the PID-hopping supervisor sitting in `waitpid`) make every window look benign. On the real kernel, a PID hopper under EIR + lineage + unit-level V was **never killed** and kept 93% of a core.
@@ -108,11 +134,10 @@ All 14 items are listed with evidence in [`mvp_plan.md` §7](mvp_plan.md). The o
 - **9.** The duty-cycle numbers (14% / 9.5%) hold for a **1-minute** horizon. Over 10 minutes they are 7.9% / 5.9%.
 - **12.** The real-kernel "PID-based policy" markers (97 / 49 / 23%) match **EIR's policy per PID** (96.5 / 62 / 26%), not Valkyrie per-PID (98 / 91 / 59%).
 - **13.** The CPU EIR retains on compile-like jobs depends strongly on each job's flag rate relative to p0. Report it alongside the flag rate.
-- **14. Implementation lessons for §V:**
+- **14. Implementation lessons:**
   - Write the CFS quota only when it changes. Each write refills the budget, and rewriting every epoch leaked 60–100% extra CPU.
   - A weight actuator only works between sibling cgroups.
   - On WSL2, keep shared progress counters on a Linux filesystem.
-- **1–7:** typos and missing equations in the draft (see the plan).
 
 ## 5. Limitations
 
@@ -158,6 +183,7 @@ tests/           math, simulator consistency, detector, monitor
 scripts/         cgroup probe, smoke tests, phase-4 runner, results summary
 results/         sim/*.json, real/*.json, tables.md   (per-run traces in results/runs/, gitignored)
 figs/            Fig. 2–6 and the duty-cycle figure
+paper/           IEEE paper: make_figures.py, build_paper.py -> EIR_IEEE_paper.docx (+ .pdf), figs/
 ```
 
 ## 8. Live process monitor (dashboard)
@@ -169,7 +195,7 @@ same draft §VI-A parameters) every 250 ms, and serves a dashboard on `http://lo
 Start it (PowerShell), then open http://localhost:8765 in a browser on Windows:
 
 ```powershell
-wsl -d EirLab -u root -- bash -c "cd /mnt/c/Users/rugve/PBL && python3 -m eir.monitor"
+wsl -d EirLab -u root -- bash -c "cd /mnt/c/path/to/repo && python3 -m eir.monitor"
 ```
 
 Stop it with Ctrl+C. On exit it stops every launched job, releases contained processes and removes its cgroups.
@@ -216,6 +242,37 @@ truth, an event log, and the live parameter set (θ\*, h, q\*, r\*, …).
 | Stray `python3 -c 'while 1: pass'` on the host | observed as likely malicious within 2 s; once contained, killed on its next label |
 | Controller cost | 0.4–1.1% of one core (1–2.7 ms per 250 ms epoch, all host processes plus jobs) |
 
+**URL options:** `#unit=J1` preselects a unit in the inspector, `?theme=light|dark` forces a theme, and
+`?snapshot` renders the current state once without the live stream (for printing or headless capture; Fig. 2 of
+the paper was captured this way).
+
 **Safety.** The server binds to 127.0.0.1 only. Workloads come from a fixed catalog (no arbitrary commands).
 State-changing requests must be same-origin JSON with an `X-EIR-Request` header and a loopback `Host`,
 which blocks cross-site requests and DNS rebinding. PID 1 and the monitor's own ancestors cannot be contained.
+
+## 9. IEEE paper
+
+`paper/build_paper.py` generates the 7-page IEEE conference paper, references included (two-column,
+Times New Roman 10 pt, US Letter), as `paper/EIR_IEEE_paper.docx`. The built paper is not committed.
+Author names and e-mails are read from `paper/authors.json`, which is git-ignored; without it the
+script builds an anonymous copy for double-blind review. Regenerate (Python with matplotlib, which brings Pillow):
+
+```powershell
+python paper/make_figures.py; python paper/build_paper.py
+```
+
+- `make_figures.py` re-renders the paper's six figures at IEEE column width (3.45 in, Times 8 pt, 600 dpi) from
+  `results/*.json`; Fig. 1 is the architecture, Fig. 2 the live monitor (`paper/figs/monitor_raw.png`).
+- `build_paper.py` writes the .docx directly as WordprocessingML: equations are native Word equations, every
+  table is filled from `results/*.json`, and θ\*, h, q\*, r\* and the labels-to-kill are computed with
+  `eir.core`, so the paper cannot drift from the code.
+- Content beyond the draft: the sleeper-sibling evasion and CPU-weighted attribution, the implementation
+  lessons, the live process monitor (§V-B, Fig. 2, Table IV), the measured detector calibration, and corrected
+  numbers wherever the measurements differ from the draft (Table II CPU retained, PID-hop policy, duty-cycle
+  horizon, batch kills below q\*).
+- Kept to 7 pages: the actuator and duty-cycle results and the real-kernel PID-hop and overhead numbers are
+  given in the text rather than as Fig./Table (their data stay in `results/`).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
